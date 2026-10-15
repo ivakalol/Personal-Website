@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="titanium" x1="610" y1="60" x2="1450" y2="950" gradientUnits="userSpaceOnUse"><stop stop-color="#65718b"/><stop offset=".32" stop-color="#2d3851"/><stop offset=".7" stop-color="#101725"/><stop offset="1" stop-color="#414a62"/></linearGradient>
+    <linearGradient id="burgundy" x1="600" y1="100" x2="1400" y2="970" gradientUnits="userSpaceOnUse"><stop stop-color="#a16c86" stop-opacity=".65"/><stop offset=".6" stop-color="#a44869" stop-opacity=".15"/><stop offset="1" stop-color="#a44869" stop-opacity=".4"/></linearGradient>
+    <radialGradient id="air"><stop stop-color="#25334e" stop-opacity=".24"/><stop offset="1" stop-color="#090c12" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="1200" cy="680" rx="760" ry="560" fill="url(#air)"/>
+  <path d="M1700 1200C940 1210 600 780 810 290C1000-160 1560-50 1800 300" stroke="#283249" stroke-width="78"/>
+  <path d="M1600 1190C930 1110 480 650 760 160C1000-280 1700-180 1910 330" stroke="url(#titanium)" stroke-width="110"/>
+  <path d="M1590 1170C920 1090 500 650 780 160C1010-250 1690-160 1885 330" stroke="#819dff" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M1810 1110C1040 1270 650 860 1010 100C1250-350 1820-190 1990 360" stroke="#192235" stroke-width="125"/>
+  <path d="M1780 1100C1020 1240 680 840 1030 100C1270-330 1800-170 1970 360" stroke="url(#burgundy)" stroke-width="4"/>
+  <path d="M1140 780L1440 1000M1330 780L1770 1000" stroke="#819dff" stroke-opacity=".12"/>
+</svg>
