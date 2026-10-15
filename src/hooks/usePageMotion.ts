@@ -9,14 +9,6 @@ export function usePageMotion() {
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const context = gsap.context(() => {
-        gsap.from('.hero-reveal', {
-          y: 22,
-          opacity: 0,
-          duration: 0.85,
-          stagger: 0.08,
-          ease: 'power3.out',
-          clearProps: 'all',
-        });
         // One quiet heading reveal per section; reading content has no independent animations.
         gsap.utils
           .toArray<HTMLElement>('main > .section:not(#projects) .section-heading')

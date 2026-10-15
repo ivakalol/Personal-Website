@@ -1,10 +1,9 @@
-/* eslint-disable react-hooks/immutability -- R3F updates Three.js objects and a shared animation ref imperatively. */
+/* eslint-disable react-hooks/immutability -- Three.js frame updates share an imperative animation ref with GSAP. */
 import { useEffect, useMemo, useRef } from 'react';
 import type { RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { ExtrudeGeometry, Group, MathUtils, PointLight, Shape } from 'three';
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { ExtrudeGeometry, Group, MathUtils, Path, PointLight, Shape, Vector3 } from 'three';
 import type { HeroMotionState } from '../../hooks/useHeroMotion';
 
 interface SceneProps {
@@ -16,41 +15,47 @@ interface SceneProps {
   onFailure: () => void;
 }
 
-function archGeometry(radius: number, width: number, depth: number) {
-  const start = -Math.PI * 0.48;
-  const end = Math.PI * 1.38;
+// A chamfered portal cut out of a continuous architectural wall, rather than a floating prop.
+function portalGeometry(thickness: number, depth: number) {
   const shape = new Shape();
-  shape.absarc(0, 0, radius, start, end, false);
-  shape.lineTo(Math.cos(end) * (radius - width), Math.sin(end) * (radius - width));
-  shape.absarc(0, 0, radius - width, end, start, true);
+  shape.moveTo(-6, -4.5);
+  shape.lineTo(6, -4.5);
+  shape.lineTo(6, 3.5);
+  shape.lineTo(4.2, 5.1);
+  shape.lineTo(-4.2, 5.1);
+  shape.lineTo(-6, 3.5);
   shape.closePath();
-  const geometry = new ExtrudeGeometry(shape, {
+  const hole = new Path();
+  hole.moveTo(-6 + thickness, -4.5 + thickness);
+  hole.lineTo(-6 + thickness, 3.5 - thickness * 0.45);
+  hole.lineTo(-4.2 + thickness * 0.4, 5.1 - thickness);
+  hole.lineTo(4.2 - thickness * 0.4, 5.1 - thickness);
+  hole.lineTo(6 - thickness, 3.5 - thickness * 0.45);
+  hole.lineTo(6 - thickness, -4.5 + thickness);
+  hole.closePath();
+  shape.holes.push(hole);
+  return new ExtrudeGeometry(shape, {
     depth,
     steps: 1,
     bevelEnabled: true,
-    bevelThickness: 0.025,
-    bevelSize: 0.025,
+    bevelThickness: 0.035,
+    bevelSize: 0.035,
     bevelSegments: 2,
-    curveSegments: 56,
   });
-  // Smooth the curved sides without softening the precision-cut face edges.
-  return toCreasedNormals(geometry, Math.PI / 5);
 }
 
-function Architecture({ small, active, animated, motion, onReady, onFailure }: SceneProps) {
+function Gallery({ small, active, animated, motion, onReady, onFailure }: SceneProps) {
   const architecture = useRef<Group>(null);
-  const nearLayer = useRef<Group>(null);
-  const middleLayer = useRef<Group>(null);
-  const farLayer = useRef<Group>(null);
-  const reflectedLight = useRef<PointLight>(null);
-  const clock = useRef(0);
+  const foreground = useRef<Group>(null);
+  const middle = useRef<Group>(null);
+  const light = useRef<PointLight>(null);
   const ready = useRef(false);
+  const time = useRef(0);
+  const target = useMemo(() => new Vector3(), []);
   const { gl, invalidate } = useThree();
   const geometry = useMemo(
     () => ({
-      arch: archGeometry(4.25, 0.52, 0.22),
-      edge: archGeometry(3.74, 0.018, 0.018),
-      inset: archGeometry(4.31, 0.07, 0.025),
+      portal: portalGeometry(0.58, 0.72),
     }),
     [],
   );
@@ -82,134 +87,114 @@ function Architecture({ small, active, animated, motion, onReady, onFailure }: S
       onReady();
     }
     if (!architecture.current) return;
-    if (animated) clock.current += Math.min(delta, 0.05);
+    if (animated) time.current += Math.min(delta, 0.05);
     const progress = motion.current.progress;
-    const advance = MathUtils.smootherstep(progress, 0, 1);
-    const separation = MathUtils.smoothstep(progress, 0.18, 0.94);
+    const travel = MathUtils.smootherstep(progress, 0, 1);
+    const opening = MathUtils.smoothstep(progress, 0.15, 0.9);
     const pointer = animated ? motion.current.pointer : { x: 0, y: 0 };
-    const smoothing = animated ? 1 - Math.exp(-3 * delta) : 1;
-    // Offset bays share one vanishing space. The foreground bay opens as the camera advances.
-    architecture.current.position.set(
-      small ? 1.6 - advance * 0.15 : 3.3 - advance * 0.35,
-      small ? -1.65 : -0.35 + advance * 0.2,
-      -1.2,
+    const damping = animated ? 1 - Math.exp(-3.2 * delta) : 1;
+    // The dolly passes the first portal; the second bay shifts toward the incoming project plane.
+    camera.position.set(
+      MathUtils.lerp(camera.position.x, 0.5 + travel * 1.2 + pointer.x * 0.2, damping),
+      MathUtils.lerp(camera.position.y, 0.85 - travel * 0.4 - pointer.y * 0.11, damping),
+      (small ? 14.5 : 11.8) - travel * (small ? 5 : 9.2),
     );
-    architecture.current.rotation.x = MathUtils.lerp(
-      architecture.current.rotation.x,
-      -0.08 + advance * 0.09 + pointer.y * 0.018,
-      smoothing,
-    );
+    target.set(2.5 - travel * 2 + pointer.x * 0.12, 0.6 - travel * 0.3, -15);
+    camera.lookAt(target);
+    architecture.current.position.set(small ? 0.5 : 2.6, small ? -1 : 0, 0);
+    architecture.current.rotation.z = -0.085 + travel * 0.065;
     architecture.current.rotation.y = MathUtils.lerp(
       architecture.current.rotation.y,
-      -0.35 - advance * 0.18 + pointer.x * 0.035,
-      smoothing,
+      -0.12 + pointer.x * 0.018 + Math.sin(time.current * 0.16) * 0.003,
+      damping,
     );
-    architecture.current.rotation.z =
-      -0.18 + advance * 0.12 + Math.sin(clock.current * 0.18) * 0.005;
-    if (nearLayer.current) {
-      nearLayer.current.position.set(1.1 + separation * 1.3, -0.5, 1.1 + separation * 1.4);
-      nearLayer.current.rotation.set(0.04, -0.12 - separation * 0.23, -0.34);
+    if (foreground.current) {
+      foreground.current.position.set(opening * 2.7, opening * 0.55, 2 + opening * 1.2);
+      foreground.current.rotation.y = -opening * 0.22;
     }
-    if (middleLayer.current) {
-      middleLayer.current.position.set(-0.65 - separation * 0.65, 0.65, -3.2 + advance * 0.6);
-      middleLayer.current.rotation.set(0.02, 0.08 + separation * 0.12, 0.16);
+    if (middle.current) {
+      middle.current.position.set(-opening * 1.15, -opening * 0.15, -3.6);
+      middle.current.rotation.y = opening * 0.12;
     }
-    if (farLayer.current) {
-      farLayer.current.position.set(-1.55 + advance * 0.25, -0.2, -7.5);
-      farLayer.current.rotation.z = -0.1 - advance * 0.06;
-    }
-    camera.position.z = 9.7 - advance * (small ? 1.0 : 3.2);
-    camera.position.x = MathUtils.lerp(
-      camera.position.x,
-      pointer.x * 0.12 + advance * 0.3,
-      smoothing,
-    );
-    camera.position.y = MathUtils.lerp(
-      camera.position.y,
-      0.15 + pointer.y * -0.06 + advance * 0.16,
-      smoothing,
-    );
-    if (reflectedLight.current) {
-      reflectedLight.current.position.x = MathUtils.lerp(
-        reflectedLight.current.position.x,
-        3.8 + pointer.x * 0.5 - advance * 1.1,
-        smoothing,
+    if (light.current) {
+      light.current.position.x = MathUtils.lerp(
+        light.current.position.x,
+        -3 + pointer.x * 0.8 + travel * 6,
+        damping,
       );
-      reflectedLight.current.intensity = 11 + separation * 5;
+      light.current.intensity = 25 + opening * 25;
     }
+    // Read-only diagnostics let browser tests verify actual camera travel, not just CSS progress.
+    gl.domElement.dataset.cameraZ = camera.position.z.toFixed(3);
+    gl.domElement.dataset.cameraX = camera.position.x.toFixed(3);
+    gl.domElement.dataset.portalOpening = opening.toFixed(3);
   });
 
+  const portal = (index: number) => (
+    <>
+      <mesh geometry={geometry.portal}>
+        <meshStandardMaterial
+          color={index % 2 ? '#3c465c' : '#535d73'}
+          metalness={0.88}
+          roughness={0.34}
+        />
+      </mesh>
+      <mesh position={index % 2 ? [5.38, -0.2, 0.77] : [0, 4.48, 0.77]}>
+        <planeGeometry args={index % 2 ? [0.025, 6.7] : [8.1, 0.025]} />
+        <meshStandardMaterial
+          color={index % 2 ? '#a44869' : '#819dff'}
+          emissive={index % 2 ? '#a44869' : '#819dff'}
+          emissiveIntensity={0.35}
+          metalness={0.55}
+          roughness={0.3}
+        />
+      </mesh>
+    </>
+  );
   return (
     <>
-      <group ref={architecture} scale={small ? 0.78 : 1}>
-        <group ref={farLayer} scale={[1.28, 1.38, 1]}>
-          <mesh geometry={geometry.arch}>
-            <meshStandardMaterial color="#29364c" metalness={0.75} roughness={0.46} />
-          </mesh>
-          <mesh geometry={geometry.edge} position={[0, 0, 0.25]}>
-            <meshStandardMaterial color="#b18aa1" emissive="#a44869" emissiveIntensity={0.3} />
-          </mesh>
+      <group ref={architecture}>
+        <group ref={foreground} position={[0, 0, 2]}>
+          {portal(0)}
         </group>
-        <group ref={middleLayer} scale={[1.3, 1.35, 1]}>
-          <mesh geometry={geometry.arch}>
-            <meshPhysicalMaterial
-              color="#424e64"
-              metalness={0.86}
-              roughness={0.32}
-              clearcoat={0.12}
-            />
-          </mesh>
-          <mesh geometry={geometry.inset} position={[0, 0, 0.25]}>
-            <meshStandardMaterial
-              color="#81506b"
-              metalness={0.75}
-              roughness={0.38}
-              emissive="#a44869"
-              emissiveIntensity={0.2}
-            />
-          </mesh>
+        <group ref={middle} position={[0, 0, -3.6]} scale={[0.97, 0.97, 1]}>
+          {portal(1)}
         </group>
-        <group ref={nearLayer} scale={[1.32, 1.4, 1]}>
-          <mesh geometry={geometry.arch}>
-            <meshPhysicalMaterial
-              color="#535f75"
-              metalness={0.88}
-              roughness={0.3}
-              clearcoat={0.18}
-            />
+        {[-9.2, -14.8, -20.4, -26].map((z, index) => (
+          <group key={z} position={[index * -0.38, index * 0.08, z]} scale={[0.95, 0.95, 1]}>
+            {portal(index + 2)}
+          </group>
+        ))}
+        <mesh position={[0, -4.5, -15]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[40, 70]} />
+          <meshStandardMaterial color="#121925" metalness={0.72} roughness={0.29} />
+        </mesh>
+        <mesh position={[6.4, 1, -15]} rotation={[0, -Math.PI / 2, 0]}>
+          <planeGeometry args={[62, 14]} />
+          <meshStandardMaterial color="#1e2736" metalness={0.82} roughness={0.4} />
+        </mesh>
+        <mesh position={[-6.4, 1, -15]} rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[62, 14]} />
+          <meshStandardMaterial color="#182031" metalness={0.7} roughness={0.45} />
+        </mesh>
+        {[-5.6, -3.1, 3.1, 5.6].map((x, i) => (
+          <mesh key={x} position={[x, -4.48, -15]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[i === 1 || i === 2 ? 0.015 : 0.055, 62]} />
+            <meshBasicMaterial color={i % 2 ? '#819dff' : '#a44869'} transparent opacity={0.45} />
           </mesh>
-          <mesh geometry={geometry.edge} position={[0, 0, 0.25]}>
-            <meshStandardMaterial
-              color="#819dff"
-              metalness={0.55}
-              roughness={0.4}
-              emissive="#819dff"
-              emissiveIntensity={0.48}
-            />
-          </mesh>
-        </group>
+        ))}
+        <mesh position={[0, 5.35, -15]} rotation={[Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[13, 62]} />
+          <meshStandardMaterial color="#101621" metalness={0.65} roughness={0.5} />
+        </mesh>
       </group>
       <pointLight
-        ref={reflectedLight}
-        position={[3.8, -0.8, 3]}
-        intensity={11}
-        distance={19}
-        color="#a44869"
+        ref={light}
+        position={[-3, 2.8, 5]}
+        intensity={25}
+        distance={28}
+        color="#b66186"
       />
-      <mesh position={[0, -4.05, -5]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[50, 50]} />
-        <meshStandardMaterial color="#111824" roughness={0.36} metalness={0.72} />
-      </mesh>
-      <mesh position={[8, 0, -9]} rotation={[0, -Math.PI / 2, 0]}>
-        <planeGeometry args={[34, 18]} />
-        <meshStandardMaterial color="#111927" roughness={0.5} metalness={0.65} />
-      </mesh>
-      {[3.5, 6.7].map((x) => (
-        <mesh key={x} position={[x, -4.03, -9]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[0.018, 28]} />
-          <meshStandardMaterial color="#819dff" emissive="#819dff" emissiveIntensity={0.24} />
-        </mesh>
-      ))}
     </>
   );
 }
@@ -218,42 +203,43 @@ export default function SpatialEnvironment(props: SceneProps) {
   return (
     <div className="environment-canvas">
       <Canvas
-        camera={{ position: [0, 0.15, 9.7], fov: 42, near: 0.1, far: 45 }}
+        camera={{ position: [0.5, 0.85, 11.8], fov: 49, near: 0.1, far: 75 }}
         dpr={[1, props.small ? 1.15 : 1.5]}
         frameloop={props.animated ? 'always' : 'demand'}
         gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
         fallback={null}
       >
-        <fog attach="fog" args={['#090c12', 10, 31]} />
-        <ambientLight intensity={0.32} />
-        <directionalLight position={[-2, 6, 6]} intensity={2.3} color="#d2d9ec" />
-        <pointLight position={[5, 1, 4]} intensity={15} distance={20} color="#819dff" />
+        <fog attach="fog" args={['#090c12', 12, 49]} />
+        <ambientLight intensity={0.4} />
+        <directionalLight position={[-3, 8, 7]} intensity={2.8} color="#c6d4fa" />
+        <pointLight position={[6, 4, -4]} intensity={70} distance={30} color="#819dff" />
+        <pointLight position={[0, 3, -17]} intensity={85} distance={24} color="#c193ad" />
         <Environment resolution={128} frames={1}>
           <Lightformer
             form="rect"
-            position={[-2, 5, 4]}
-            scale={[10, 2, 1]}
-            intensity={2.5}
+            position={[0, 6, 3]}
+            scale={[14, 3, 1]}
+            intensity={3}
             rotation={[Math.PI / 3, 0, 0]}
           />
           <Lightformer
             form="rect"
-            position={[7, 0, 1]}
-            scale={[3, 10, 1]}
-            intensity={3}
-            color="#a9baff"
-            rotation={[0, -Math.PI / 3, 0]}
+            position={[7, 1, -5]}
+            scale={[3, 14, 1]}
+            intensity={4}
+            color="#a1b6ff"
+            rotation={[0, -Math.PI / 2, 0]}
           />
           <Lightformer
             form="rect"
-            position={[-4, -2, 1]}
-            scale={[7, 2, 1]}
-            intensity={1.5}
-            color="#b87692"
-            rotation={[0, Math.PI / 4, 0]}
+            position={[-7, 2, 0]}
+            scale={[2, 12, 1]}
+            intensity={2.5}
+            color="#b96b8d"
+            rotation={[0, Math.PI / 2, 0]}
           />
         </Environment>
-        <Architecture {...props} />
+        <Gallery {...props} />
       </Canvas>
     </div>
   );

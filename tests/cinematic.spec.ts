@@ -1,6 +1,66 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('scroll dollies through the gallery, separates its structure, and reverses cleanly', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  await expect(page.locator('.environment-stage')).toHaveClass(/environment-stage--ready/, {
+    timeout: 15_000,
+  });
+  await page.getByRole('button', { name: 'Pause ambient motion' }).click();
+  const canvas = page.locator('canvas');
+  const initialZ = Number(await canvas.getAttribute('data-camera-z'));
+  const positions: number[] = [];
+  for (const top of [180, 350, 550]) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), top);
+    await expect
+      .poll(async () => Number(await canvas.getAttribute('data-camera-z')))
+      .toBeLessThan(initialZ - 1);
+    // Wait for scrub smoothing before sampling the three distinct camera positions.
+    await page.waitForTimeout(900);
+    positions.push(Number(await canvas.getAttribute('data-camera-z')));
+  }
+  expect(positions[0]).toBeGreaterThan(positions[1]);
+  expect(positions[1]).toBeGreaterThan(positions[2]);
+  expect(initialZ - positions[2]).toBeGreaterThan(8);
+  expect(Number(await canvas.getAttribute('data-portal-opening'))).toBeGreaterThan(0.98);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect
+    .poll(async () => Number(await canvas.getAttribute('data-camera-z')))
+    .toBeGreaterThan(initialZ - 0.05);
+  await expect(page.getByRole('link', { name: 'View Projects', exact: true })).toBeInViewport();
+});
+
+test('both application browsers have independent spatial entrances and stable actions', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  for (const name of ['Instant Paste', 'Spendime']) {
+    const article = page.getByRole('article', { name });
+    const figure = article.locator('.project-case-preview');
+    const top = await figure.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), top - 800);
+    await expect
+      .poll(async () =>
+        Number(
+          await article.evaluate((el) =>
+            getComputedStyle(el).getPropertyValue('--project-progress'),
+          ),
+        ),
+      )
+      .toBeGreaterThan(0.1);
+    await expect(article.locator('.project-preview-depth')).not.toHaveCSS(
+      'transform',
+      'matrix(1, 0, 0, 1, 0, 0)',
+    );
+    await article.getByRole('link', { name: /Live App/ }).click({ trial: true });
+    await expect(article.locator('.project-case-body')).toHaveCSS('transform', 'none');
+  }
+});
+
 for (const [width, height] of [
   [1440, 1000],
   [390, 844],

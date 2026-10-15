@@ -1,6 +1,6 @@
-# Release readiness — 2026-10-16
+# Release readiness — pre-redesign baseline, 2026-10-16
 
-The focused polish is complete. The existing palette, typefaces, portrait, cinematic environment, project layout, and section order are preserved. The graphics scene chunk is unchanged. Technical checks pass; the downloadable CV remains withheld pending a corrected genuine document.
+This is the historical audit of baseline commit `427136d`, before the explicitly requested visual transformation. See CINEMATIC_REDESIGN.md for the current Hero/Projects implementation and its verification. The focused polish was complete at that baseline. The existing palette, typefaces, portrait, cinematic environment, project layout, and section order are preserved. The graphics scene chunk is unchanged. Technical checks pass; the downloadable CV remains withheld pending a corrected genuine document.
 
 ## Completed and verified functionality
 

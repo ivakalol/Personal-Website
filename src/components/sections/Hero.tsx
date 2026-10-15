@@ -23,7 +23,7 @@ export function Hero() {
       <div className="hero-stage">
         <HeroEnvironment motion={motion} />
         <div className="hero-stage-content">
-          <div className="hero-topline hero-reveal">
+          <div className="hero-topline">
             <span className="eyebrow">
               <i className="status-dot" /> ENGINEERING × CREATIVITY
             </span>
@@ -31,30 +31,36 @@ export function Hero() {
           </div>
           <div className="hero-composition">
             <div className="hero-copy">
-              <p className="hero-greeting hero-reveal">{profile.role}</p>
-              <h1 id="hero-title" className="hero-reveal">
-                IVAYLO
-                <br />
-                CHERNEV<span className="name-dot">.</span>
+              <h1 id="hero-title">
+                <span className="hero-first-name">IVAYLO</span>
+                <span className="hero-last-name">
+                  CHERNEV<span className="name-dot">.</span>
+                </span>
               </h1>
-              <div className="hero-intro hero-reveal">
-                <span className="intro-dash" />
-                <p>{profile.introduction}</p>
-              </div>
-              <div className="hero-actions hero-reveal">
-                <ArrowLink href="#projects" variant="filled" down>
-                  View Projects
-                </ArrowLink>
-                <ArrowLink href="#resume" variant="outline">
-                  View Resume
-                </ArrowLink>
-              </div>
-              {resumeDocument.url && (
-                <div className="hero-cv hero-reveal">
-                  <ResumeDownload variant="text" />
-                  <span>Experience, education & technical skills</span>
+              <div className="hero-details">
+                <p className="hero-greeting">
+                  {profile.role}
+                  <span>Engineering × creative technology</span>
+                </p>
+                <div className="hero-intro">
+                  <span className="intro-dash" />
+                  <p>{profile.introduction}</p>
                 </div>
-              )}
+                <div className="hero-actions">
+                  <ArrowLink href="#projects" variant="filled" down>
+                    View Projects
+                  </ArrowLink>
+                  <ArrowLink href="#resume" variant="outline">
+                    View Resume
+                  </ArrowLink>
+                </div>
+                {resumeDocument.url && (
+                  <div className="hero-cv">
+                    <ResumeDownload variant="text" />
+                    <span>Experience, education & technical skills</span>
+                  </div>
+                )}
+              </div>
             </div>
             {profile.portrait && (
               <div className="hero-portrait">
@@ -77,6 +83,16 @@ export function Hero() {
                 </picture>
               </div>
             )}
+            <span className="hero-location mono">
+              SOFIA, BULGARIA
+              <br />A PERSONAL PERSPECTIVE
+            </span>
+            <div className="hero-chapter" aria-hidden="true">
+              <span className="mono">NEXT / SELECTED WORK</span>
+              <span>
+                Into the work<span className="name-dot">.</span>
+              </span>
+            </div>
           </div>
           <div className="hero-baseline">
             <a href="#projects" className="scroll-cue">

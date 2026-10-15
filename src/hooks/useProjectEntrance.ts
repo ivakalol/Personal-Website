@@ -12,7 +12,6 @@ export function useProjectEntrance(root: RefObject<HTMLElement | null>) {
     const syncAnchor = () =>
       element.classList.toggle('projects-arrival--direct', location.hash === '#projects');
     syncAnchor();
-    // Initial fragments can resolve before React has inserted their target into the DOM.
     const initialJump =
       location.hash === '#projects'
         ? requestAnimationFrame(() =>
@@ -30,49 +29,59 @@ export function useProjectEntrance(root: RefObject<HTMLElement | null>) {
       (context) => {
         if (!context.conditions?.motion) return;
         const small = context.conditions.small;
-        const preview = element.querySelector('.project-case:first-child .project-preview-depth');
-        if (!preview) return;
-        const sequence = gsap.timeline({
-          scrollTrigger: {
-            trigger: preview,
-            start: 'top bottom+=40',
-            end: () => `top ${small ? '25%' : '38%'}`,
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-          },
+        element.querySelectorAll<HTMLElement>('.project-case').forEach((article, index) => {
+          const figure = article.querySelector('.project-case-preview');
+          const preview = article.querySelector('.project-preview-depth');
+          if (!figure || !preview) return;
+          const sequence = gsap.timeline({
+            scrollTrigger: {
+              trigger: figure,
+              start: 'top bottom+=40',
+              end: () => `top ${small ? '25%' : '38%'}`,
+              scrub: 0.65,
+              invalidateOnRefresh: true,
+            },
+          });
+          // Each real application arrives from a different side of the same vanishing space.
+          // Browser links flatten on keyboard focus; titles, descriptions and actions never move.
+          sequence
+            .fromTo(
+              preview,
+              {
+                y: small ? 26 : 115,
+                z: small ? -55 : -320,
+                rotationX: small ? 6 : 15,
+                rotationY: (index ? 1 : -1) * (small ? 5 : 22),
+                rotationZ: (index ? 1 : -1) * (small ? 1 : 4),
+                scale: small ? 0.95 : 0.9,
+                transformOrigin: '50% 20%',
+              },
+              {
+                y: 0,
+                z: 0,
+                rotationX: 0,
+                rotationY: 0,
+                rotationZ: 0,
+                scale: 1,
+                duration: 1,
+                ease: 'sine.inOut',
+              },
+              0,
+            )
+            .fromTo(
+              article,
+              { '--project-progress': 0 },
+              { '--project-progress': 1, duration: 1, ease: 'none' },
+              0,
+            );
+          if (index === 0)
+            sequence.fromTo(
+              element,
+              { '--project-arrival': 0 },
+              { '--project-arrival': 1, duration: 1, ease: 'none' },
+              0,
+            );
         });
-        // The actual screenshot moves from the architecture's vanishing plane into a flat browser.
-        // Text and actions are never part of this transform, so they stay usable throughout.
-        sequence
-          .fromTo(
-            preview,
-            {
-              y: small ? 14 : 95,
-              z: small ? -35 : -170,
-              rotationX: small ? 5 : 13,
-              rotationY: small ? -3 : -12,
-              rotationZ: small ? -0.7 : -2,
-              scale: small ? 0.96 : 0.91,
-              transformOrigin: '50% 15%',
-            },
-            {
-              y: 0,
-              z: 0,
-              rotationX: 0,
-              rotationY: 0,
-              rotationZ: 0,
-              scale: 1,
-              duration: 1,
-              ease: 'sine.inOut',
-            },
-            0,
-          )
-          .fromTo(
-            element,
-            { '--project-arrival': 0 },
-            { '--project-arrival': 1, duration: 1, ease: 'none' },
-            0,
-          );
       },
     );
     return () => {

@@ -44,11 +44,11 @@ export function useHeroMotion(
             motion.current.invalidate?.();
           },
         });
-        // Advance through the space, separate foreground layers, then hand off the light.
+        // A compact dolly, then a foreground departure and the next chapter in the same space.
         sequence
           .to(driver, { progress: 1, duration: 1 }, 0)
-          .to(driver, { exit: 1, duration: 0.82, ease: 'power2.in' }, 0.18)
-          .to(driver, { handoff: 1, duration: 0.38, ease: 'sine.inOut' }, 0.62);
+          .to(driver, { exit: 1, duration: 0.85, ease: 'sine.inOut' }, 0.15)
+          .to(driver, { handoff: 1, duration: 0.52, ease: 'sine.inOut' }, 0.48);
       }, element);
       const onMove = (event: PointerEvent) => {
         if (event.pointerType !== 'mouse' || motion.current.paused) return;

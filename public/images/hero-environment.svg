@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
   <defs>
-    <linearGradient id="titanium" x1="610" y1="60" x2="1450" y2="950" gradientUnits="userSpaceOnUse"><stop stop-color="#65718b"/><stop offset=".32" stop-color="#2d3851"/><stop offset=".7" stop-color="#101725"/><stop offset="1" stop-color="#414a62"/></linearGradient>
-    <linearGradient id="burgundy" x1="600" y1="100" x2="1400" y2="970" gradientUnits="userSpaceOnUse"><stop stop-color="#a16c86" stop-opacity=".65"/><stop offset=".6" stop-color="#a44869" stop-opacity=".15"/><stop offset="1" stop-color="#a44869" stop-opacity=".4"/></linearGradient>
-    <radialGradient id="air"><stop stop-color="#25334e" stop-opacity=".24"/><stop offset="1" stop-color="#090c12" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" x1="100" y1="0" x2="1450" y2="850" gradientUnits="userSpaceOnUse"><stop stop-color="#58627b"/><stop offset=".3" stop-color="#1b2538"/><stop offset=".6" stop-color="#4b5165"/><stop offset="1" stop-color="#121925"/></linearGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#151e2e"/><stop offset="1" stop-color="#090c12"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#819dff" stop-opacity=".2"/><stop offset="1" stop-color="#090c12" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shade"><stop stop-color="#090c12"/><stop offset=".5" stop-color="#090c12" stop-opacity=".1"/><stop offset="1" stop-color="#090c12" stop-opacity="0"/></linearGradient>
+    <path id="bay" d="M220 1080 260 150 500 -20 1440 40 1650 235 1580 1060 220 1080Z"/>
   </defs>
-  <ellipse cx="1200" cy="680" rx="760" ry="560" fill="url(#air)"/>
-  <path d="M1700 1200C940 1210 600 780 810 290C1000-160 1560-50 1800 300" stroke="#283249" stroke-width="78"/>
-  <path d="M1600 1190C930 1110 480 650 760 160C1000-280 1700-180 1910 330" stroke="url(#titanium)" stroke-width="110"/>
-  <path d="M1590 1170C920 1090 500 650 780 160C1010-250 1690-160 1885 330" stroke="#819dff" stroke-opacity=".35" stroke-width="2"/>
-  <path d="M1810 1110C1040 1270 650 860 1010 100C1250-350 1820-190 1990 360" stroke="#192235" stroke-width="125"/>
-  <path d="M1780 1100C1020 1240 680 840 1030 100C1270-330 1800-170 1970 360" stroke="url(#burgundy)" stroke-width="4"/>
-  <path d="M1140 780L1440 1000M1330 780L1770 1000" stroke="#819dff" stroke-opacity=".12"/>
+  <path fill="#090c12" d="M0 0h1600v1000H0z"/>
+  <ellipse cx="1300" cy="200" rx="700" ry="600" fill="url(#light)"/>
+  <path d="m0 1000 820-420h270l510 420Z" fill="url(#floor)"/>
+  <g stroke="url(#metal)" stroke-width="48"><use href="#bay"/><use href="#bay" transform="translate(260 140) scale(.77)"/><use href="#bay" transform="translate(460 250) scale(.58)"/><use href="#bay" transform="translate(600 330) scale(.44)"/><use href="#bay" transform="translate(710 390) scale(.32)"/></g>
+  <g stroke-width="2"><path d="m520 20 910 60" stroke="#819dff" opacity=".6"/><path d="m1450 280-42 580" stroke="#a44869" opacity=".45"/><path d="m715 250 510 29" stroke="#819dff" opacity=".4"/><path d="m0 1000 850-420m740 420-540-420" stroke="#819dff" opacity=".18"/></g>
+  <path fill="url(#shade)" d="M0 0h1600v1000H0z"/>
 </svg>
