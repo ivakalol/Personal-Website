@@ -1,112 +1,134 @@
-import { useRef } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowDown, Pause, Play } from 'lucide-react';
 import { HeroEnvironment } from '../three/HeroEnvironment';
 import { ArrowLink } from '../ui/ArrowLink';
 import { ResumeDownload } from '../ui/ResumeDownload';
 import { profile } from '../../data/profile';
 import { resumeDocument } from '../../data/resume';
+import { currentLeadership, currentRole } from '../../data/experience';
 import { useHeroMotion } from '../../hooks/useHeroMotion';
 import type { HeroMotionState } from '../../hooks/useHeroMotion';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 export function Hero() {
   const hero = useRef<HTMLElement>(null);
   const motion = useRef<HeroMotionState>({ progress: 0, pointer: { x: 0, y: 0 }, paused: false });
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [live, setLive] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const onLiveChange = useCallback((value: boolean) => setLive(value), []);
   useHeroMotion(hero, motion);
+
+  useEffect(() => {
+    motion.current.paused = paused;
+    if (paused) motion.current.pointer = { x: 0, y: 0 };
+  }, [paused]);
+
+  const [first, ...rest] = profile.name.split(' ');
   return (
-    <section
-      ref={hero}
-      id="top"
-      className="hero cinematic-hero"
-      aria-labelledby="hero-title"
-      tabIndex={-1}
-    >
+    <section ref={hero} id="top" className="hero" aria-labelledby="hero-title" tabIndex={-1}>
       <div className="hero-stage">
-        <HeroEnvironment motion={motion} />
-        <div className="hero-stage-content">
-          <div className="hero-topline">
-            <span className="eyebrow">
-              <i className="status-dot" /> ENGINEERING × CREATIVITY
-            </span>
-            <span className="mono hero-edition">IVAYLO.TECH / BUILT IN LAYERS</span>
-          </div>
-          <div className="hero-composition">
-            <div className="hero-copy">
-              <h1 id="hero-title">
-                <span className="hero-first-name">IVAYLO</span>
-                <span className="hero-last-name">
-                  CHERNEV<span className="name-dot">.</span>
-                </span>
-              </h1>
-              <div className="hero-details">
-                <p className="hero-greeting">
-                  {profile.role}
-                  <span>Engineering × creative technology</span>
-                </p>
-                <div className="hero-intro">
-                  <span className="intro-dash" />
-                  <p>{profile.introduction}</p>
-                </div>
-                <div className="hero-actions">
-                  <ArrowLink href="#projects" variant="filled" down>
-                    View Projects
-                  </ArrowLink>
-                  <ArrowLink href="#resume" variant="outline">
-                    View Resume
-                  </ArrowLink>
-                </div>
-                {resumeDocument.url && (
-                  <div className="hero-cv">
-                    <ResumeDownload variant="text" />
-                    <span>Experience, education & technical skills</span>
-                  </div>
-                )}
-              </div>
-            </div>
-            {profile.portrait && (
-              <div className="hero-portrait">
-                <picture>
-                  {profile.portrait.webpSrcSet && (
-                    <source
-                      type="image/webp"
-                      srcSet={profile.portrait.webpSrcSet}
-                      sizes="(max-width: 900px) 94vw, (max-width: 1100px) 58vw, 680px"
-                    />
-                  )}
-                  <img
-                    src={profile.portrait.src}
-                    alt={profile.portrait.alt}
-                    width={profile.portrait.width}
-                    height={profile.portrait.height}
-                    fetchPriority="high"
-                    decoding="async"
-                  />
-                </picture>
-              </div>
-            )}
-            <span className="hero-location mono">
-              SOFIA, BULGARIA
-              <br />A PERSONAL PERSPECTIVE
-            </span>
-            <div className="hero-chapter" aria-hidden="true">
-              <span className="mono">NEXT / SELECTED WORK</span>
-              <span>
-                Into the work<span className="name-dot">.</span>
-              </span>
-            </div>
-          </div>
-          <div className="hero-baseline">
-            <a href="#projects" className="scroll-cue">
-              <span className="scroll-icon">
-                <ArrowDown size={13} aria-hidden="true" />
-              </span>
-              <span>SCROLL INTO THE WORK</span>
-            </a>
-            <span className="hero-baseline-copy">
-              A different perspective.<span> Layer by layer.</span>
-            </span>
+        <HeroEnvironment motion={motion} paused={paused} onLiveChange={onLiveChange} />
+        <div className="hero-atmosphere" aria-hidden="true" />
+      </div>
+
+      <div className="hero-content">
+        <p className="hero-kicker">
+          <span className="kicker-mark" aria-hidden="true" />
+          <span className="kicker-role">{profile.role} · </span>
+          {profile.location}
+        </p>
+
+        <h1 id="hero-title" className="hero-name">
+          <span className="hero-name-first">{first}</span>{' '}
+          <span className="hero-name-last">{rest.join(' ')}</span>
+        </h1>
+
+        {profile.portrait && (
+          <figure className="hero-portrait">
+            <picture>
+              {profile.portrait.webpSrcSet && (
+                <source
+                  type="image/webp"
+                  srcSet={profile.portrait.webpSrcSet}
+                  sizes="(max-width: 699px) 92vw, (max-width: 1179px) 50vw, 46vw"
+                />
+              )}
+              <img
+                src={profile.portrait.src}
+                alt={profile.portrait.alt}
+                width={profile.portrait.width}
+                height={profile.portrait.height}
+                fetchPriority="high"
+                decoding="async"
+              />
+            </picture>
+          </figure>
+        )}
+
+        <div className="hero-intro">
+          <p className="hero-role">
+            Software developer<span className="hero-role-accent">.</span>
+          </p>
+          <p className="hero-summary">{profile.introduction}</p>
+          <div className="hero-actions">
+            <ArrowLink href="#projects" variant="filled" down>
+              View Projects
+            </ArrowLink>
+            <ArrowLink href="#resume" variant="outline">
+              View Resume
+            </ArrowLink>
+            {resumeDocument.url && <ResumeDownload variant="text" />}
           </div>
         </div>
+
+        <dl className="hero-facts">
+          <div>
+            <dt>Now</dt>
+            <dd>
+              {currentRole.title}, {currentRole.team}
+              <span>{currentRole.organization}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Studying</dt>
+            <dd>
+              Computer Science & Business Administration
+              <span>AUBG · expected 2028</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Leading</dt>
+            <dd>
+              {currentLeadership.title}
+              <span>{currentLeadership.organization}</span>
+            </dd>
+          </div>
+        </dl>
+
+        <div className="hero-foot">
+          <a href="#projects" className="scroll-cue">
+            <ArrowDown size={15} aria-hidden="true" />
+            <span>Scroll into the work</span>
+          </a>
+          {live && !reduced && (
+            <button
+              type="button"
+              className="motion-toggle"
+              aria-pressed={paused}
+              onClick={() => setPaused((value) => !value)}
+            >
+              {paused ? (
+                <Play size={14} aria-hidden="true" />
+              ) : (
+                <Pause size={14} aria-hidden="true" />
+              )}
+              <span>{paused ? 'Resume ambient motion' : 'Pause ambient motion'}</span>
+            </button>
+          )}
+        </div>
       </div>
+      <div className="hero-runway" aria-hidden="true" />
     </section>
   );
 }

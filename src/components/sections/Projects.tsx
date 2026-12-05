@@ -1,120 +1,98 @@
 import { useRef } from 'react';
-import { ArrowUpRight, Layers3, LockKeyhole } from 'lucide-react';
+import { ArrowUpRight, LockKeyhole } from 'lucide-react';
 import { useProjectEntrance } from '../../hooks/useProjectEntrance';
 import { projects } from '../../data/projects';
 import type { Project } from '../../data/types';
-import { SectionLabel } from '../ui/SectionLabel';
+import { SectionHeader } from '../ui/SectionHeader';
 import { ArrowLink } from '../ui/ArrowLink';
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ProjectEntry({ project, index }: { project: Project; index: number }) {
+  const number = String(index + 1).padStart(2, '0');
+  const host = project.live ? new URL(project.live).hostname : undefined;
   return (
     <article
-      className={`project-case project-case--${project.cover}`}
+      className={`project project--${project.cover}`}
       aria-labelledby={`${project.id}-title`}
+      id={`project-${project.id}`}
     >
-      <div className="project-case-top">
-        <span className="eyebrow">
-          0{index + 1} / {project.category}
+      <figure className="project-visual">
+        <span className="project-number" aria-hidden="true">
+          {number}
         </span>
-        <span className="project-live-label">
-          <i className="status-dot" />
-          Live application
-        </span>
-      </div>
-      <h3 className="project-display-title" id={`${project.id}-title`} aria-label={project.name}>
-        {project.live ? (
-          <a href={project.live} target="_blank" rel="noopener noreferrer">
-            {project.name}
-            <span aria-hidden="true">↗</span>
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        ) : (
-          project.name
-        )}
-      </h3>
-      <div className="project-visual-stage">
-        <span className="project-index" aria-hidden="true">
-          0{index + 1}
-        </span>
-        <figure className="project-case-preview">
-          <div className="project-preview-backing" aria-hidden="true" />
-          <div className="project-preview-depth">
-            {project.live ? (
-              <a href={project.live} target="_blank" rel="noopener noreferrer">
-                <div className="project-browser-bar" aria-hidden="true">
-                  <span className="browser-window-dots">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span>
-                    <LockKeyhole size={11} />
-                    {new URL(project.live).hostname}
-                  </span>
-                  <span className="browser-window-spacer" />
-                </div>
-                {project.image ? (
-                  <img
-                    src={project.image.src}
-                    alt={project.image.alt}
-                    width="1200"
-                    height="833"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className={`project-graphic graphic--${project.cover}`}>
-                    <Layers3 size={40} aria-hidden="true" />
-                    <span className="project-fallback-name">{project.name}</span>
-                  </div>
-                )}
-                <span className="project-preview-open">
-                  <ArrowUpRight size={20} aria-hidden="true" />
-                  <span className="sr-only">Open {project.name} (opens in a new tab)</span>
-                </span>
-              </a>
-            ) : project.image ? (
+        <div className="project-plate" aria-hidden="true" />
+        <div className="project-frame">
+          <div className="project-chrome" aria-hidden="true">
+            <span className="chrome-dots">
+              <i />
+              <i />
+              <i />
+            </span>
+            {host && (
+              <span className="chrome-address">
+                <LockKeyhole size={11} />
+                {host}
+              </span>
+            )}
+          </div>
+          {project.live && project.image ? (
+            <a
+              className="project-screen"
+              href={project.live}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <img
                 src={project.image.src}
                 alt={project.image.alt}
                 width="1200"
                 height="833"
                 loading="lazy"
+                decoding="async"
               />
-            ) : (
-              <div className="project-graphic">{project.name}</div>
-            )}
-          </div>
-          <figcaption>
-            {project.image
-              ? project.id === 'spendime'
-                ? 'Actual public sign-in page'
-                : 'Actual public landing page'
-              : 'Graphic project cover · screenshot to be added'}
-          </figcaption>
-        </figure>
-      </div>
-      <div className="project-case-body">
-        <div>
-          <p>{project.description}</p>
-          {project.highlights && (
-            <ul className="project-highlights">
-              {project.highlights.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+              <span className="project-screen-cta">
+                Open {host}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </span>
+              <span className="sr-only"> (opens {project.name} in a new tab)</span>
+            </a>
+          ) : (
+            project.image && (
+              <img src={project.image.src} alt={project.image.alt} width="1200" height="833" />
+            )
           )}
         </div>
-        <div className="project-tools">
-          {project.stack.length > 0 && <span className="project-tools-label mono">BUILT WITH</span>}
-          {project.stack.length > 0 && (
-            <ul className="technology-list" aria-label={`${project.name} technologies`}>
+        {project.previewCaption && (
+          <figcaption className="project-caption">{project.previewCaption}</figcaption>
+        )}
+      </figure>
+
+      <div className="project-info">
+        <p className="project-meta">
+          <span>{number}</span>
+          {project.category}
+        </p>
+        <h3 id={`${project.id}-title`} className="project-title">
+          {project.name}
+        </h3>
+        <p className="project-description">{project.description}</p>
+        {project.highlights && (
+          <ul className="project-highlights">
+            {project.highlights.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
+        {project.stack.length > 0 && (
+          <div className="project-stack">
+            <span className="label">Built with</span>
+            <ul className="tags" aria-label={`${project.name} technologies`}>
               {project.stack.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          )}
-        </div>
-        <div className="project-case-actions">
+          </div>
+        )}
+        <div className="project-actions">
           {project.live && (
             <ArrowLink href={project.live} external variant="filled">
               Live App<span className="sr-only"> — {project.name}</span>
@@ -122,7 +100,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           )}
           {project.github && (
             <ArrowLink href={project.github} external variant="outline">
-              GitHub<span className="sr-only"> — {project.name}</span>
+              Source on GitHub<span className="sr-only"> — {project.name}</span>
             </ArrowLink>
           )}
         </div>
@@ -138,24 +116,41 @@ export function Projects() {
     <section
       ref={section}
       id="projects"
-      className="section projects projects-arrival"
+      className="section projects"
       aria-labelledby="projects-title"
       tabIndex={-1}
     >
-      <div className="projects-light-seam" aria-hidden="true" />
-      <SectionLabel number="02">Featured projects</SectionLabel>
-      <div className="section-heading" data-reveal>
-        <h2 id="projects-title">
-          Ideas, made
-          <br />
-          <span className="serif-word">interactive.</span>
-        </h2>
-        <p>Explore the live applications, see the work, and open the source where available.</p>
-      </div>
-      <div className="project-cases">
-        {projects.map((project, index) => (
-          <ProjectCard key={project.id} project={project} index={index} />
-        ))}
+      <div className="projects-map" aria-hidden="true" />
+      <div className="container">
+        <SectionHeader
+          index="01"
+          label="Selected work"
+          note="Two live applications"
+          aside={
+            <nav className="project-legend" aria-label="Projects">
+              {projects.map((project, index) => (
+                <a
+                  key={project.id}
+                  href={`#project-${project.id}`}
+                  className={`legend-item legend-item--${project.cover}`}
+                >
+                  <span className="legend-marker" aria-hidden="true" />
+                  <span className="legend-index">0{index + 1}</span>
+                  {project.name}
+                </a>
+              ))}
+            </nav>
+          }
+        >
+          <h2 id="projects-title">
+            Two apps, <span className="soft">live on the web.</span>
+          </h2>
+        </SectionHeader>
+        <div className="project-list">
+          {projects.map((project, index) => (
+            <ProjectEntry key={project.id} project={project} index={index} />
+          ))}
+        </div>
       </div>
     </section>
   );

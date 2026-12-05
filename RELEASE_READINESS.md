@@ -1,63 +1,60 @@
-# Release readiness — pre-redesign baseline, 2026-10-16
+# Release readiness — Contours redesign, 2026-12-05
 
-This is the historical audit of baseline commit `427136d`, before the explicitly requested visual transformation. See CINEMATIC_REDESIGN.md for the current Hero/Projects implementation and its verification. The focused polish was complete at that baseline. The existing palette, typefaces, portrait, cinematic environment, project layout, and section order are preserved. The graphics scene chunk is unchanged. Technical checks pass; the downloadable CV remains withheld pending a corrected genuine document.
+## What changed
 
-## Completed and verified functionality
+- New Hero concept and WebGL scene (contour landscape → project map), new cover composition with the real portrait, new scroll and pointer choreography, new static fallback rendered from the scene.
+- Projects rebuilt as “map plates”: real screenshots lift off the map plane as they scroll in; copy and actions stay still.
+- All other sections restyled on a shared survey-sheet system; content now includes the Datamax role and Head of Design title Ivaylo confirmed in December 2026.
+- New social cover, metadata, docs and tests. The previous gallery scene, its styles and hooks were removed (they remain in git history).
 
-- Improved reading sizes: main descriptions generally 16px; compact résumé descriptions, skill lists, and achievement prose 15px; dates/tags/captions at least 13px. Organization names have a more comfortable line height and résumé labels align more consistently.
-- Beyond the Code retains its editorial columns and supports real images with dimensions, alt text, responsive sources, captions and focal position, plus native controlled video with posters, caption tracks and transcripts. No personal media was invented or added to the public site. Its text-only state remains complete.
-- Instant Paste's Live App points to `https://paste.ivaylo.tech`; Spendime's points to `https://spendime.ivaylo.tech`. Both public destinations returned HTTP 200 in Edge during this audit. Authentication and internal app workflows were not exercised.
-- Career, education, skills, and achievements were checked against all four supplied CVs. The website and web résumé reuse the same data. Datamax remains explicitly pending; no role, metric, credential, repository, or technology was fabricated. See CONTENT_TO_FILL.md for the source matrix and conflicts.
-- The original two-page 2026 CV was extracted and visually inspected. The local copy matches the supplied file byte for byte. Its old project URL and conflicts are documented; it is not offered as a completed current document.
-- The release build omits the unused original JPEG/PNG copies, the SVG used only by the social-cover generator, and the withheld PDF. All originals and test/generation tools remain locally intact. The existing WebP variants provide the same real portrait at runtime. Approximately 11.88 MB of non-runtime copies are excluded; current `dist/` is approximately 2.51 MB across 31 files, before HTTP compression.
-- Build output validation checks required runtime assets, bundled HTML references, the custom domain, source-only exclusions, and PDF fidelity when one is published. No external DNS, account, hosting or deployment settings were changed.
+## Checks actually run
 
-### Checks actually run
+Environment: Linux container, Node 22.23, Google Chrome for Testing 158 (headless) with **SwiftShader software WebGL**; no physical GPU or device.
 
 - `npm run lint`: passed.
-- `npm run typecheck`: passed, also included in production build.
-- `npm run build`: passed, including `npm run validate:build`.
-- `npm run format:check`: passed.
-- `PLAYWRIGHT_CHANNEL=msedge npm run test:e2e`: **28 passed** against the production preview. Covers anchors, shared résumé records, CV publication policy, real app hrefs, email copy, mobile menu/focus/Escape, coursework keyboard disclosure, back-to-top, reduced motion, scene pause/context loss/fallback, intermediate cinematic states, breakpoint resizing, source-asset preservation and readable text sizes.
-- Automated axe scans: desktop, mobile, open mobile menu, and the motion-enabled Hero exit passed. These do not replace manual assistive-technology testing.
-- Visual inspection: 1440×1000, 1280×800, 768×1024, 390×844 and 320×740. No horizontal overflow or overlap between the scroll cue and motion control was found. Experience, projects, skills, résumé, interests and contact were inspected on desktop and mobile.
-- Isolated media harness: existing portrait plus a clearly labeled silent color test clip, outside production. Image decode, native video playback, no autoplay, caption tracks, keyboard transcript disclosure, no overflow, and axe checks passed at 1440px and 390px. This does not establish the quality or accessibility of future personal media files.
-- GitHub Actions references resolve to official commits: [checkout](https://github.com/actions/checkout/commit/3d3c42e5aac5ba805825da76410c181273ba90b1), [setup-node](https://github.com/actions/setup-node/commit/820762786026740c76f36085b0efc47a31fe5020), [configure-pages](https://github.com/actions/configure-pages/commit/45bfe0192ca1faeb007ade9deae92b16b8254a0d), [upload-pages-artifact](https://github.com/actions/upload-pages-artifact/commit/fc324d3547104276b827a68afc52ff2a11cc49c9), [deploy-pages](https://github.com/actions/deploy-pages/commit/368f82528645a54fb793d4d04e342629a3f51346). The hosted workflow itself was not executed.
+- `npm run typecheck`: passed (also part of `npm run build`).
+- `npm run build`: passed, including `validate:build` (required assets, CNAME, bundled references, source-only exclusions, PDF withheld).
+- `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e`: **30 passed** (portfolio, cinematic and release specs).
+- Visual inspection of screenshots at 1920×1080, 1440×900, 1280×800, 1024×768, 768×1024, 390×844 and 320×640; section screenshots of Projects, About, Experience, Skills, Resume, Beyond the Code and Contact at 1440px.
+- Scroll sequence inspected at 0, 25, 50, 75, 100% of the runway and past it, with recorded scene diagnostics:
 
-### Scrolling performance sample
+| Progress | Camera y | Camera z | Relief | Light angle |
+| -------: | -------: | -------: | -----: | ----------: |
+|     0.00 |    3.300 |   11.000 |  1.000 |      −2.250 |
+|     0.25 |    4.434 |   10.572 |  1.000 |      −2.130 |
+|     0.50 |    9.250 |    8.000 |  0.798 |      −1.675 |
+|     0.75 |   14.904 |    3.906 |  0.214 |      −1.218 |
+|     1.00 |   16.500 |    2.600 |  0.200 |      −1.100 |
 
-After fonts and the lazy scene warmed up, a controlled wheel sequence crossed the Hero and projects. Edge headless, local production preview, one active page:
+- A Hero-to-Projects browser recording (1280×800) was captured. Because rendering was software-only, its frame rate is not representative of real hardware.
+- Graphics chunk: `three-*.js` 877 kB (239 kB gzip), down from 933 kB (259 kB gzip) in the previous design; scene code 9 kB. `dist/` is about 3.3 MB across 34 files before compression (portrait variants and the social PNG are the largest).
 
-| Sample                            | Frames | Median frame interval | 95th percentile | Long tasks ≥50ms | Layout shift during sample |
-| --------------------------------- | -----: | --------------------: | --------------: | ---------------: | -------------------------: |
-| Desktop, 1440×1000                |    159 |                16.7ms |          16.8ms |                0 |                          0 |
-| Mobile emulation, 390×844, DPR 2  |    161 |                16.7ms |          16.8ms |                0 |                          0 |
-| Mobile emulation, 4× CPU slowdown |    157 |                16.7ms |          16.9ms |                0 |                          0 |
+## Not measured
 
-The mobile canvas rendered at approximately 1.15 DPR. Browser tests also verified that rendering stops while paused and offscreen, and pointer input leaves the reading plane still. These are short local warm-state samples using the host GPU, not measurements from a physical mid-range phone or a cold-load performance guarantee. The largest desktop frame interval was 50ms; the throttled mobile maximum was 33.4ms. No new animation system, dependency, or canvas was added.
+- No frame-time or Core Web Vitals measurements: software WebGL in this environment would not say anything useful about real devices. Measure on a mid-range phone and a laptop before relying on performance claims.
+- No manual screen-reader pass; automated axe scans are not a substitute.
+- The GitHub Actions workflow was not executed, nothing was pushed, and no DNS or repository settings were changed.
 
-## Missing personal content
+## Before publishing
 
-- Datamax: role/title, employment type, dates, location, responsibilities, accomplishments and tools.
-- Confirm Ilan dates/duration, the exact IELTS result, SoftUni course dates, and whether the Hub role is still current. Clarify the ambiguous “View” stack entry; Vue is not claimed.
-- Exact degree credential and coursework completion status if those should be stated more specifically.
-- Spendime's confirmed stack, repository, role and outcomes; an authenticated screenshot is optional.
-- Real photos/videos for 3D printing, running/fitness and creative interests, with factual captions, alt text, dimensions and accessible audio alternatives.
+- Review the Datamax and The Hub wording and the open questions in CONTENT_TO_FILL.md.
+- The downloadable CV stays hidden until a corrected PDF is supplied (the uploaded 2026 CV is byte-identical to `public/resume.pdf`).
 
-## Issues to resolve before launch
+## Refinement pass — 2026-12-05 (afternoon)
 
-1. **CV content:** replace the supplied PDF with a corrected genuine version before enabling downloads. It still links to `ivaka-website.me`, states an IELTS level that conflicts with older sources, and contains ambiguous date/tool details. No replacement was fabricated. `src/data/resumePublication.ts` is deliberately `needs-update`; `public/resume.pdf` is preserved, while download controls and its production copy are omitted. After review, set status to `ready` and rebuild. The website can function as a web résumé without the PDF, but the complete downloadable-CV deliverable is not ready.
-2. **Hosted release verification:** after the intended source changes are committed and pushed, run the Pages workflow and verify domain/HTTPS and the deployed links/assets. Local checks do not prove account-level Pages or DNS configuration. Preserve all unrelated subdomains and records.
+Focused on pacing, line quality, reading contrast, section spacing and visitor-facing copy. The concept, portrait composition and palette are unchanged.
 
-No unresolved functional, responsive, automated accessibility, build or lint failure was found in the tested configurations. Source-supported claims have not been independently verified with employers or issuing institutions.
+- **Pacing:** runway shortened from 78svh to 62svh; Projects now starts directly beneath the Hero content and rises over the sticky map for the whole runway. At the end of the runway (1440×900) the Instant Paste project is already in the viewport. The floating map labels were removed; a legend in the Projects header (real links, matching ring colours) replaces them.
+- **Contours:** height is now evaluated per pixel in the fragment shader (lines are smooth curves up close); desktop mesh 280² → 360², mobile 150² → 160²; plan-view lines quietened ~28%. The static fallback image was re-rendered from the updated scene.
+- **Reading contrast:** feathered 80% plates behind the Hero introduction and facts; graded dark backing behind the Projects heading over the map.
+- **Spacing:** section padding, header margins, ledger gaps, entry padding and the Contact heading were tightened.
+- **Copy:** removed “Same data as the rest of the site”, the Datamax “will be added once confirmed” note, the redundant Datamax description and “captured October 2026” captions. Unknowns are listed in CONTENT_TO_FILL.md under “Needed from Ivaylo”.
+- **Checks run:** lint, typecheck, build with output validation, `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` **30 passed** (new assertions: first project visible at the end of the runway, no internal wording in `main`, legend links). Sequence and section screenshots re-inspected at 1440×900. Same software-WebGL limitation as above; no performance measurements.
 
-## Optional improvements after launch
+## Publishing and SEO pass — 2026-12-05
 
-- Add the real personal media through the existing typed interface; do not add visual filler to compensate for missing photographs.
-- Add confirmed project case studies, organization logos, and an authenticated Spendime preview.
-- Test physical mobile devices, Safari/Firefox, screen readers, and cold-load network performance. Keep reduced motion and static WebGL fallback available.
-- Refresh the social-sharing artwork if desired; it is an existing static asset and was not redesigned in this pass.
-
-## Audit artifacts
-
-Local tools and evidence remain under `.qa/release-audit/` (ignored and excluded from deployment): rendered CV pages/text extracts, responsive screenshots, browser results, media fixture/checks, and performance samples. Sensitive source extracts and test media are not in `dist/`.
+- Build-time prerendering: `dist/index.html` now contains the full page (about 37 kB of HTML) and hydrates without warnings at 1440 px, 390 px and with reduced motion (checked in the browser console). With JavaScript disabled the page still shows the name, projects and all sections.
+- schema.org JSON-LD (WebSite, ProfilePage, Person, two SoftwareApplication entries) generated from `src/data/`; new title/description, Open Graph profile and Twitter tags, `rel="me"`, sitemap `lastmod`. The noscript fallback was removed because the HTML itself now carries the content.
+- `validate:build` fails if prerendering did not happen, if the name/projects/JSON-LD are missing, or if there is not exactly one `<h1>`.
+- Checks run: lint, typecheck, build, `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` **31 passed** (new: prerendered content, structured data, no hydration errors).
+- Not done: nothing was pushed or deployed; DNS and repository settings are untouched; Search Console registration requires the owner.

@@ -10,7 +10,7 @@ export const profile: Profile = {
   role: 'Software developer',
   study: 'Computer Science & Business Administration at AUBG',
   introduction:
-    'Computer Science & Business Administration student at AUBG. I build web applications and explore the intersection of software, design, and creative technology.',
+    'Computer Science & Business Administration student at AUBG and junior developer at Datamax. I build web applications and explore where software, design, and creative technology meet.',
   portrait: {
     src: '/images/portrait-1280.webp',
     alt: 'Ivaylo Chernev wearing a dark suit and burgundy tie, with his arms folded.',

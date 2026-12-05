@@ -1,12 +1,25 @@
-import {
-  professionalExperience,
-  leadershipExperience,
-  pendingExperience,
-} from '../../data/experience';
+import { professionalExperience, leadershipExperience } from '../../data/experience';
 import { education } from '../../data/education';
-import { SectionLabel } from '../ui/SectionLabel';
+import { SectionHeader } from '../ui/SectionHeader';
 import { CareerEntry } from '../ui/CareerEntry';
 import { ArrowLink } from '../ui/ArrowLink';
+import type { TimelineEntry } from '../../data/types';
+
+const groups: { id: string; title: string; kind: string; entries: TimelineEntry[] }[] = [
+  {
+    id: 'work',
+    title: 'Professional experience',
+    kind: 'experience',
+    entries: professionalExperience,
+  },
+  { id: 'education', title: 'Education', kind: 'education', entries: education },
+  {
+    id: 'community',
+    title: 'Leadership & community',
+    kind: 'community',
+    entries: leadershipExperience,
+  },
+];
 
 export function Experience() {
   return (
@@ -16,54 +29,33 @@ export function Experience() {
       aria-labelledby="experience-title"
       tabIndex={-1}
     >
-      <SectionLabel number="04">Experience & education</SectionLabel>
-      <div className="section-heading" data-reveal>
-        <h2 id="experience-title">
-          Experience &<br />
-          <span className="muted">education.</span>
-        </h2>
-        <div>
-          <p className="section-description">
-            Professional work, university study, and the teams I contribute to.
-          </p>
-          <ArrowLink href="#resume">Read the full resume</ArrowLink>
-        </div>
-      </div>
-      <div className="experience-grid">
-        <div className="career-column">
-          <h3 className="career-group-title">
-            <span>01</span>Professional experience
-          </h3>
-          {professionalExperience.map((entry) => (
-            <div key={entry.id} data-reveal>
-              <CareerEntry entry={entry} />
-            </div>
-          ))}
-          {pendingExperience.map((entry) => (
-            <p className="pending-record" key={entry.organization}>
-              <strong>{entry.organization}</strong>
-              <span>{entry.missing}</span>
-            </p>
-          ))}
-        </div>
-        <div className="career-column education-column">
-          <h3 className="career-group-title">
-            <span>02</span>Education
-          </h3>
-          {education.map((entry) => (
-            <div key={entry.id} data-reveal>
-              <CareerEntry entry={entry} />
+      <div className="container">
+        <SectionHeader
+          index="03"
+          label="Experience & education"
+          note="Work · study · community"
+          aside={<ArrowLink href="#resume">Read the full resume</ArrowLink>}
+        >
+          <h2 id="experience-title">
+            Where I work, <span className="soft">study and contribute.</span>
+          </h2>
+        </SectionHeader>
+        <div className="ledger">
+          {groups.map((group) => (
+            <div className={`ledger-group ledger-group--${group.kind}`} key={group.id}>
+              <h3 className="ledger-title">
+                <span className="ledger-key" aria-hidden="true" />
+                {group.title}
+                <span className="ledger-count">{group.entries.length}</span>
+              </h3>
+              <div className="ledger-entries">
+                {group.entries.map((entry) => (
+                  <CareerEntry entry={entry} key={entry.id} />
+                ))}
+              </div>
             </div>
           ))}
         </div>
-      </div>
-      <div className="leadership-block" data-reveal>
-        <h3 className="career-group-title">
-          <span>03</span>Leadership & community
-        </h3>
-        {leadershipExperience.map((entry) => (
-          <CareerEntry entry={entry} key={entry.id} />
-        ))}
       </div>
     </section>
   );

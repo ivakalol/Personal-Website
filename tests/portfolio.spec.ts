@@ -8,7 +8,7 @@ test('all content, anchors, and supplied contact links are available', async ({ 
   await page.goto('/');
   await expect(page).toHaveTitle(/Ivaylo Chernev/);
   await expect(page.locator('main > section')).toHaveCount(8);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('IVAYLOCHERNEV.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ivaylo Chernev');
   const portrait = page.getByRole('img', { name: /Ivaylo Chernev wearing a dark suit/ });
   await expect(portrait).toBeVisible();
   await expect(portrait).toHaveJSProperty('complete', true);
@@ -29,16 +29,40 @@ test('all content, anchors, and supplied contact links are available', async ({ 
     page.getByRole('article', { name: 'Instant Paste' }).getByRole('link', { name: /Live App/ }),
   ).toHaveAttribute('href', 'https://paste.ivaylo.tech');
   await expect(
+    page.getByRole('article', { name: 'Instant Paste' }).getByRole('link', { name: /GitHub/ }),
+  ).toHaveAttribute('href', 'https://github.com/ivakalol/instant-paste');
+  await expect(
     page.getByRole('article', { name: 'Spendime' }).getByRole('link', { name: /Live App/ }),
   ).toHaveAttribute('href', 'https://spendime.ivaylo.tech');
+  // No unconfirmed repository or stack is published for Spendime.
   await expect(
-    page.locator('#contact').getByRole('link', { name: 'ivaylo.s.chernev@gmail.com', exact: true }),
+    page.getByRole('article', { name: 'Spendime' }).getByRole('link', { name: /GitHub/ }),
+  ).toHaveCount(0);
+  await expect(page.getByRole('article', { name: 'Spendime' }).locator('.tags')).toHaveCount(0);
+  await expect(page.locator('.project--spendime .project-caption')).toContainText('sign-in page');
+  await expect(
+    page.locator('#contact').getByRole('link', { name: 'ivaylo.s.chernev@gmail.com' }),
   ).toHaveAttribute('href', 'mailto:ivaylo.s.chernev@gmail.com');
-  await expect(page.getByRole('link', { name: 'LinkedIn', exact: false })).toHaveAttribute(
+  await expect(page.locator('#contact').getByRole('link', { name: /LinkedIn/ })).toHaveAttribute(
     'href',
     'https://www.linkedin.com/in/ivaylo-chernev-0b8ba51ab/',
   );
-  await expect(page.locator('#experience .pending-record')).toContainText('Datamax AD');
+  const datamax = page.locator('#experience .career-entry').filter({ hasText: 'Datamax AD' });
+  await expect(datamax).toContainText('Junior Developer');
+  await expect(datamax).toContainText('Oct 2026 – Present');
+  const hub = page.locator('#experience .career-entry').filter({ hasText: 'The Hub AUBG' });
+  await expect(hub).toContainText('Head of Design');
+  await expect(hub).toContainText('Previously Design & Development');
+  await expect(page.locator('body')).not.toContainText(/\bVue\b/);
+  // Visitor-facing copy carries no implementation or "to be confirmed" notes.
+  await expect(page.locator('main')).not.toContainText(
+    /once confirmed|same data|placeholder|TODO/i,
+  );
+  await page
+    .getByRole('navigation', { name: 'Projects' })
+    .getByRole('link', { name: /Spendime/ })
+    .click();
+  await expect(page).toHaveURL(/#project-spendime$/);
   await page.getByRole('link', { name: 'View Projects', exact: true }).click();
   await expect(page).toHaveURL(/#projects$/);
   expect(errors).toEqual([]);
@@ -50,13 +74,16 @@ test('categorized skills preserve qualifications and email copy works', async ({
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  await expect(page.locator('.technical-category')).toHaveCount(6);
+  await expect(page.locator('.skill-group')).toHaveCount(6);
   await expect(
     page.locator('#skills').getByRole('heading', { name: 'Programming languages' }),
   ).toBeVisible();
   await expect(page.locator('#skills li').filter({ hasText: /^React/ })).toContainText('basics');
-  await page.getByRole('button', { name: 'Copy email address' }).click();
-  await expect(page.getByRole('status')).toHaveText('Email address copied.');
+  await expect(page.locator('#skills li').filter({ hasText: /^Database Systems/ })).toContainText(
+    'coursework',
+  );
+  await page.getByRole('button', { name: 'Copy email' }).click();
+  await expect(page.locator('.copy-status')).toHaveText('Email address copied.');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     'ivaylo.s.chernev@gmail.com',
   );
@@ -70,10 +97,11 @@ test('mobile navigation contains focus, closes on Escape, and follows links', as
   const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
   await expect(menu).toBeVisible();
   await expect(menu.getByRole('link', { name: '01 Projects' })).toBeFocused();
+  await expect(menu.getByRole('link', { name: /Beyond the code/ })).toBeVisible();
   await page.keyboard.press('Shift+Tab');
   await expect(page.getByRole('button', { name: 'Close navigation' })).toBeFocused();
   await page.keyboard.press('Shift+Tab');
-  await expect(menu.getByRole('link', { name: '07 Beyond the code' })).toBeFocused();
+  await expect(menu.getByRole('link', { name: '07 Contact' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
   await expect(toggle).toBeFocused();
@@ -84,42 +112,23 @@ test('mobile navigation contains focus, closes on Escape, and follows links', as
   await expect(page.locator('#projects')).toBeFocused();
 });
 
-test('reduced motion retains content without ambient movement', async ({ page }) => {
+test('reduced motion retains content without scroll animation or ambient movement', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pause ambient motion' })).toHaveCount(0);
-  await expect(page.locator('.hero-stage')).toHaveCSS('position', 'relative');
+  await expect(page.getByRole('button', { name: /ambient motion/ })).toHaveCount(0);
+  await expect(page.locator('.hero-runway')).toHaveCSS('height', '0px');
+  await expect(page.locator('.hero-stage')).toHaveCSS('position', 'absolute');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe(
     'auto',
   );
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await expect(page.locator('#contact h2')).toBeVisible();
-  await expect(page.locator('#top')).toHaveAttribute('data-scroll-progress', '0');
-});
-
-test('Hero scroll drives one background environment while preserving navigation', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/');
-  await expect(page.locator('.environment-stage')).toHaveClass(/environment-stage--ready/, {
-    timeout: 15_000,
-  });
-  await page.getByRole('button', { name: 'Pause ambient motion' }).click();
-  await expect(page.locator('canvas')).toHaveCount(1);
-  await page.evaluate(() => window.scrollTo({ top: 240, behavior: 'instant' }));
-  await expect
-    .poll(async () => Number(await page.locator('#top').getAttribute('data-scroll-progress')))
-    .toBeGreaterThan(0.4);
-  await expect(page.getByRole('link', { name: 'View Projects', exact: true })).toBeInViewport();
-  await expect(page.locator('.site-header')).toBeInViewport();
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await expect
-    .poll(async () => Number(await page.locator('#top').getAttribute('data-scroll-progress')))
-    .toBeLessThan(0.02);
-  await page.getByRole('link', { name: 'View Projects', exact: true }).click();
-  await expect(page).toHaveURL(/#projects$/);
+  await expect(page.locator('#top')).toHaveAttribute('data-scroll-progress', '0.000');
+  // Project previews are already flat and readable.
+  await expect(page.locator('.project-frame').first()).toHaveCSS('transform', 'none');
 });
 
 test('resume reuses career data and only publishes a reviewed PDF', async ({ page }) => {
@@ -139,13 +148,15 @@ test('resume reuses career data and only publishes a reviewed PDF', async ({ pag
     .allTextContents();
   const resumeOrganizations = await page.locator('#resume .career-entry h4').allTextContents();
   expect(resumeOrganizations.sort()).toEqual(experienceOrganizations.sort());
+  await expect(page.locator('#resume')).toContainText('English (IELTS)');
+  await expect(page.locator('#resume')).not.toContainText(/\bC2\b|\bC1\b/);
   const pdf = await page.request.get('/resume.pdf');
   if (resumePublication.status === 'ready') {
     expect(pdf.status()).toBe(200);
     expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
     const downloadEvent = page.waitForEvent('download');
     await page
-      .locator('#resume .resume-section-actions')
+      .locator('#resume .resume-actions')
       .getByRole('link', { name: /Download CV/ })
       .click();
     expect((await downloadEvent).suggestedFilename()).toBe('Ivaylo-Chernev-CV.pdf');
@@ -156,26 +167,27 @@ test('resume reuses career data and only publishes a reviewed PDF', async ({ pag
   }
   await page
     .getByRole('navigation', { name: 'Resume contents' })
-    .getByRole('link', { name: 'Technical skills' })
+    .getByRole('link', { name: /Technical skills/ })
     .click();
   await expect(page).toHaveURL(/#resume-skills$/);
 });
 
-test('sticky navigation stays accessible and follows the active section', async ({ page }) => {
+test('fixed navigation stays accessible and follows the active section', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const projects = page
-    .getByRole('navigation', { name: 'Main navigation', exact: true })
-    .getByRole('link', { name: 'Projects', exact: true });
-  await projects.click();
-  await expect(page.locator('.site-header')).toBeInViewport();
-  await expect(projects).toHaveAttribute('aria-current', 'location');
+  const nav = page.getByRole('navigation', { name: 'Main navigation', exact: true });
+  for (const name of ['Projects', 'Experience', 'Beyond the code']) {
+    const link = nav.getByRole('link', { name, exact: true });
+    await link.click();
+    await expect(page.locator('.site-header')).toBeInViewport();
+    await expect(link).toHaveAttribute('aria-current', 'location');
+  }
 });
 
 test('WebGL-unavailable visitors retain artwork and essential content', async ({ page }) => {
   const graphicsRequests: string[] = [];
   page.on('request', (request) => {
-    if (/\/assets\/three-/.test(request.url())) graphicsRequests.push(request.url());
+    if (/\/assets\/(three|ContourScene)-/.test(request.url())) graphicsRequests.push(request.url());
   });
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
@@ -190,9 +202,10 @@ test('WebGL-unavailable visitors retain artwork and essential content', async ({
   });
   await page.goto('/');
   await expect(page.locator('.environment-fallback')).toBeVisible();
-  await expect(page.locator('.environment-stage')).not.toHaveClass(/environment-stage--ready/);
+  await expect(page.locator('.environment-fallback')).toHaveJSProperty('complete', true);
+  await expect(page.locator('.environment')).toHaveAttribute('data-scene', 'artwork');
   await expect(page.locator('.environment-canvas')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Pause ambient motion' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /ambient motion/ })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'View Projects', exact: true })).toBeVisible();
   await expect(page.locator('main > section')).toHaveCount(8);
   await expect(page.getByRole('img', { name: /Ivaylo Chernev wearing a dark suit/ })).toBeVisible();
@@ -203,8 +216,8 @@ test('live environment can pause, survive scrolling, and recover to artwork on c
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('.environment-stage')).toHaveClass(/environment-stage--ready/, {
-    timeout: 15_000,
+  await expect(page.locator('.environment')).toHaveAttribute('data-scene', 'live', {
+    timeout: 20_000,
   });
   await page.getByRole('button', { name: 'Pause ambient motion' }).click();
   await expect(page.getByRole('button', { name: 'Resume ambient motion' })).toHaveAttribute(
@@ -215,15 +228,14 @@ test('live environment can pause, survive scrolling, and recover to artwork on c
     .locator('canvas')
     .evaluate((canvas) => canvas.setAttribute('data-instance', 'original'));
   await page.locator('#contact').scrollIntoViewIfNeeded();
-  await page.locator('#top').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(page.locator('canvas')).toHaveAttribute('data-instance', 'original');
   await page.getByRole('button', { name: 'Resume ambient motion' }).click();
   await page.locator('canvas').evaluate((canvas) => {
-    if (canvas instanceof HTMLCanvasElement) {
+    if (canvas instanceof HTMLCanvasElement)
       canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
-    }
   });
-  await expect(page.locator('.environment-stage')).not.toHaveClass(/environment-stage--ready/);
+  await expect(page.locator('.environment')).toHaveAttribute('data-scene', 'artwork');
   await expect(page.locator('.environment-fallback')).toHaveCSS('opacity', '1');
   await expect(page.getByRole('button', { name: /ambient motion/ })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'View Projects', exact: true })).toBeVisible();
@@ -249,16 +261,17 @@ for (const width of [1440, 390]) {
   });
 }
 
-for (const width of [320, 390, 768, 1024, 1440]) {
+for (const width of [320, 390, 768, 1024, 1280, 1440]) {
   test(`no horizontal overflow at ${width}px`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setViewportSize({ width, height: 1000 });
+    await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    await page.locator('#contact').scrollIntoViewIfNeeded();
-    const sizes = await page.evaluate(() => ({
-      content: document.documentElement.scrollWidth,
-      viewport: window.innerWidth,
-    }));
-    expect(sizes.content).toBeLessThanOrEqual(sizes.viewport);
+    for (const id of ['top', 'projects', 'experience', 'resume', 'contact']) {
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+      const sizes = await page.evaluate(() => ({
+        content: document.documentElement.scrollWidth,
+        viewport: window.innerWidth,
+      }));
+      expect(sizes.content).toBeLessThanOrEqual(sizes.viewport);
+    }
   });
 }

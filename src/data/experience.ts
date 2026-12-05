@@ -1,7 +1,21 @@
 import type { TimelineEntry } from './types';
 
-// Roles and dates follow the supplied 2026 CV; Ilan responsibilities also use the 2025 CV.
+// Sources: the supplied 2026 CV (primary), the 2025 CV for Ilan responsibilities, and facts the
+// user confirmed directly in December 2026 (Datamax role; Head of Design at The Hub since June 2026).
 export const experience: TimelineEntry[] = [
+  {
+    id: 'datamax',
+    kind: 'Experience',
+    organization: 'Datamax AD',
+    title: 'Junior Developer',
+    team: 'Data Warehouse department',
+    startDate: '2026-10',
+    current: true,
+    responsibilities: [],
+    // User-confirmed in Dec 2026: "junior developer, data warehouse department, as of October 2026".
+    // Not in any supplied CV yet. Responsibilities, employment type and tools are tracked privately
+    // in CONTENT_TO_FILL.md and are only added here once Ivaylo confirms them.
+  },
   {
     id: 'cerillion',
     kind: 'Experience',
@@ -33,18 +47,18 @@ export const experience: TimelineEntry[] = [
       'Developed an interactive 404 page and reusable layout components.',
     ],
     technologies: ['HTML', 'CSS', 'JavaScript'],
-    // Latest CV gives Oct 2022; older CVs mention additional work in 2022–2023.
+    // Latest CV gives Oct 2022; older CVs mention other dates. No continuous range is inferred.
   },
   {
     id: 'the-hub',
     kind: 'Community',
     organization: 'The Hub AUBG',
-    title: 'Design & Development',
+    title: 'Head of Design',
     employmentType: 'Student organization',
-    startDate: '2024-10',
+    startDate: '2026-06',
     current: true,
     description:
-      'Design and frontend development for the AUBG IT club, alongside event-related creative work.',
+      'Leads design for the AUBG IT club, after contributing to its design and frontend work since 2024.',
     responsibilities: [
       'Designed event stickers, banners, posters, social media assets, and website components.',
       'Contributed to the frontend of the Monolith project and collaborated across club teams.',
@@ -59,15 +73,13 @@ export const experience: TimelineEntry[] = [
       'Docker',
       'shadcn/ui',
     ],
-    // The PDF says "View"; do not assume this means Vue until confirmed.
+    previousRoles: [{ title: 'Design & Development', startDate: '2024-10', endDate: '2026-06' }],
+    // Head of Design since June 2026: confirmed by the user. The earlier title's end month is
+    // assumed to coincide with that change. The CV's "View" is not interpreted as Vue.
   },
 ];
 
 export const professionalExperience = experience.filter((entry) => entry.kind === 'Experience');
 export const leadershipExperience = experience.filter((entry) => entry.kind === 'Community');
-export const pendingExperience = [
-  {
-    organization: 'Datamax AD',
-    missing: 'Role, dates, responsibilities, and technologies are awaiting confirmation.',
-  },
-];
+export const currentRole = experience.find((entry) => entry.id === 'datamax')!;
+export const currentLeadership = experience.find((entry) => entry.id === 'the-hub')!;

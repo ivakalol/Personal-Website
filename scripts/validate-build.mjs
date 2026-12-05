@@ -10,7 +10,8 @@ const required = [
   'favicon.svg',
   'robots.txt',
   'sitemap.xml',
-  'images/hero-environment.svg',
+  'images/hero-contours.webp',
+  'images/map-contours.svg',
   'images/social-cover.png',
   'images/portrait-480.webp',
   'images/portrait-960.webp',
@@ -19,6 +20,12 @@ const required = [
   'images/spendime-preview.webp',
 ];
 for (const name of required) await access(resolve(output, name));
+// Prerendered content and structured data must be in the static HTML for search engines.
+if (html.includes('<!--app-html-->') || html.includes('<!--structured-data-->'))
+  throw new Error('index.html was not prerendered');
+for (const text of ['Ivaylo', 'Chernev', 'Instant Paste', 'Spendime', 'application/ld+json'])
+  if (!html.includes(text)) throw new Error(`Prerendered HTML is missing: ${text}`);
+if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) throw new Error('Expected exactly one <h1>');
 if ((await readFile(resolve(output, 'CNAME'), 'utf8')).trim() !== 'ivaylo.tech')
   throw new Error('Wrong production domain');
 for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"?]+)"/g))
@@ -27,6 +34,7 @@ for (const name of [
   'images/IMG_5930.jpeg',
   'images/Professional_NoBackground.png',
   'images/layers.svg',
+  'images/hero-environment.svg',
   '.qa',
   'tests',
 ]) {

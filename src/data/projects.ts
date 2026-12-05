@@ -17,6 +17,7 @@ export const projects: Project[] = [
     highlights: ['Real-time synchronization', 'Self-hosted infrastructure'],
     featured: true,
     cover: 'paste',
+    previewCaption: 'Public landing page',
     // Stack/repository: 2026 CV. Preview and current copy: public landing page, 2026-10-15.
   },
   {
@@ -24,7 +25,7 @@ export const projects: Project[] = [
     name: 'Spendime',
     category: 'Personal finance',
     description:
-      'A personal finance app for keeping track of accounts, balances, and everyday spending. Open the live app to sign in or create an account.',
+      'A personal finance app for keeping track of accounts, balances, and everyday spending.',
     stack: [],
     live: 'https://spendime.ivaylo.tech',
     image: {
@@ -33,6 +34,7 @@ export const projects: Project[] = [
     },
     featured: true,
     cover: 'spendime',
+    previewCaption: 'Public sign-in page',
     // Description/preview: actual public sign-in page, 2026-10-15. Stack and repository still needed.
   },
 ];

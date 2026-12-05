@@ -12,10 +12,11 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build": "npm run typecheck && vite build && npm run validate:build",
+    "build": "npm run typecheck && vite build && npm run prerender && npm run validate:build",
     "validate:build": "node scripts/validate-build.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prerender": "node scripts/prerender.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.8",

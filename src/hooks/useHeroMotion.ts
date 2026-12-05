@@ -1,87 +1,114 @@
-/* eslint-disable react-hooks/immutability -- GSAP and R3F share an imperative ref outside React rendering. */
+/* eslint-disable react-hooks/immutability -- GSAP writes the shared motion ref and a diagnostic data attribute imperatively. */
 import { useEffect } from 'react';
 import type { RefObject } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+gsap.registerPlugin(ScrollTrigger);
+
+/** Shared, imperative motion state read by the WebGL frame loop. Never stored in React state. */
 export interface HeroMotionState {
+  /** Scrubbed scroll progress through the Hero sequence, 0–1. */
   progress: number;
+  /** Damped in the scene; target pointer position in −1…1 viewport space. */
   pointer: { x: number; y: number };
   paused: boolean;
+  /** Set by the scene so scroll updates can request a frame when rendering on demand. */
   invalidate?: () => void;
 }
 
-gsap.registerPlugin(ScrollTrigger);
+export const STICKY_QUERY =
+  '(min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)';
+const FLOW_QUERY =
+  '(prefers-reduced-motion: no-preference) and (max-width: 899px), (prefers-reduced-motion: no-preference) and (max-height: 599px)';
 
+/**
+ * Scroll choreography for the Hero.
+ *
+ * Desktop: the environment stage is sticky for a short runway (see `.hero-runway`) while the
+ * reading layer scrolls natively. Scroll progress drives the camera, terrain and the parallax of
+ * the name and portrait. Mobile: no sticky runway; the scene evolves as the Hero scrolls away.
+ * Reduced motion: no scroll animation at all; the scene rests at its opening composition.
+ */
 export function useHeroMotion(
-  root: RefObject<HTMLElement | null>,
+  hero: RefObject<HTMLElement | null>,
   motion: RefObject<HeroMotionState>,
 ) {
   useEffect(() => {
-    const element = root.current;
-    if (!element) return;
+    const section = hero.current;
+    if (!section) return;
+    const write = (value: number) => {
+      motion.current.progress = value;
+      section.dataset.scrollProgress = value.toFixed(3);
+      motion.current.invalidate?.();
+    };
+    section.dataset.scrollProgress = '0';
     const media = gsap.matchMedia();
-    element.dataset.scrollProgress = '0';
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      const driver = { progress: 0, exit: 0, handoff: 0 };
+
+    const build = (sticky: boolean) => {
+      const proxy = { p: 0 };
+      const trigger = {
+        trigger: section,
+        start: 'top top',
+        end: sticky ? 'bottom bottom' : 'bottom top',
+        scrub: sticky ? 0.6 : 0.4,
+        invalidateOnRefresh: true,
+      };
       const context = gsap.context(() => {
-        const sequence = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: element,
-            start: () =>
-              `top top+=${parseFloat(getComputedStyle(element).getPropertyValue('--header-height')) || 82}`,
-            end: () => (window.innerWidth <= 900 ? 'bottom top' : 'bottom bottom'),
-            scrub: 0.65,
-            invalidateOnRefresh: true,
-          },
-          onUpdate: () => {
-            motion.current.progress = driver.progress;
-            element.style.setProperty('--hero-progress', String(driver.progress));
-            element.style.setProperty('--hero-exit', String(driver.exit));
-            element.style.setProperty('--hero-handoff', String(driver.handoff));
-            element.dataset.scrollProgress = driver.progress.toFixed(3);
-            motion.current.invalidate?.();
-          },
+        gsap.to(proxy, {
+          p: 1,
+          ease: 'none',
+          scrollTrigger: trigger,
+          onUpdate: () => write(proxy.p),
         });
-        // A compact dolly, then a foreground departure and the next chapter in the same space.
-        sequence
-          .to(driver, { progress: 1, duration: 1 }, 0)
-          .to(driver, { exit: 1, duration: 0.85, ease: 'sine.inOut' }, 0.15)
-          .to(driver, { handoff: 1, duration: 0.52, ease: 'sine.inOut' }, 0.48);
-      }, element);
-      const onMove = (event: PointerEvent) => {
-        if (event.pointerType !== 'mouse' || motion.current.paused) return;
-        const bounds = element.getBoundingClientRect();
-        motion.current.pointer = {
-          x: Math.max(-1, Math.min(1, (event.clientX / window.innerWidth - 0.5) * 2)),
-          y: Math.max(
-            -1,
-            Math.min(
-              1,
-              ((event.clientY - bounds.top) / Math.min(bounds.height, innerHeight) - 0.5) * 2,
-            ),
-          ),
-        };
-      };
-      const onLeave = () => {
-        motion.current.pointer = { x: 0, y: 0 };
-      };
-      element.addEventListener('pointermove', onMove);
-      element.addEventListener('pointerleave', onLeave);
+        if (!sticky) return;
+        // Foreground parallax: the reading layer scrolls natively; only the name and portrait
+        // gain depth. Buttons, introduction and the facts list are never transformed.
+        gsap
+          .timeline({ scrollTrigger: trigger, defaults: { ease: 'none' } })
+          .to('.hero-name-first', { xPercent: -14, yPercent: -40 }, 0)
+          .to('.hero-name-last', { xPercent: 14, yPercent: -40 }, 0)
+          .to('.hero-portrait', { yPercent: 16, scale: 0.92, transformOrigin: '50% 100%' }, 0);
+      }, section);
       return () => {
         context.revert();
-        element.removeEventListener('pointermove', onMove);
-        element.removeEventListener('pointerleave', onLeave);
-        motion.current.progress = 0;
-        motion.current.pointer = { x: 0, y: 0 };
-        element.style.removeProperty('--hero-progress');
-        element.style.removeProperty('--hero-exit');
-        element.style.removeProperty('--hero-handoff');
-        element.dataset.scrollProgress = '0';
-        motion.current.invalidate?.();
+        write(0);
       };
-    });
+    };
+
+    media.add(STICKY_QUERY, () => build(true));
+    media.add(FLOW_QUERY, () => build(false));
+    media.add('(prefers-reduced-motion: reduce)', () => write(0));
+
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh).catch(() => undefined);
     return () => media.revert();
-  }, [root, motion]);
+  }, [hero, motion]);
+
+  // Pointer: background-only, damped inside the scene. Fine pointers only.
+  useEffect(() => {
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const move = (event: PointerEvent) => {
+      if (!fine.matches || reduced.matches || motion.current.paused) return;
+      motion.current.pointer = {
+        x: (event.clientX / window.innerWidth) * 2 - 1,
+        y: (event.clientY / window.innerHeight) * 2 - 1,
+      };
+    };
+    const reset = () => {
+      motion.current.pointer = { x: 0, y: 0 };
+    };
+    const leave = (event: PointerEvent) => {
+      if (!event.relatedTarget) reset();
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerout', leave);
+    window.addEventListener('blur', reset);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerout', leave);
+      window.removeEventListener('blur', reset);
+    };
+  }, [motion]);
 }

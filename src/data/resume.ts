@@ -9,6 +9,6 @@ export const resumeDocument = {
 };
 
 export const professionalSummary =
-  'Software developer and Computer Science & Business Administration student at the American University in Bulgaria. My work spans web development, Linux infrastructure, and creative design, with experience at Cerillion Technologies, freelance frontend work, and design and development with The Hub AUBG.';
+  'Software developer and Computer Science & Business Administration student at the American University in Bulgaria. I currently work as a junior developer in the Data Warehouse department at Datamax AD and lead design at The Hub AUBG. Earlier experience includes a B2B consulting internship at Cerillion Technologies, working with Linux infrastructure and SQL, and freelance frontend development.';
 
-export const spokenLanguages = ['Bulgarian · native', 'English · IELTS', 'German · A2'];
+export const spokenLanguages = ['Bulgarian (native)', 'English (IELTS)', 'German (A2)'];

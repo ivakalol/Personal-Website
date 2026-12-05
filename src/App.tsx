@@ -1,4 +1,5 @@
 import { Header } from './components/layout/Header';
+import { Footer } from './components/layout/Footer';
 import { Hero } from './components/sections/Hero';
 import { About } from './components/sections/About';
 import { Experience } from './components/sections/Experience';
@@ -14,7 +15,7 @@ export default function App() {
   return (
     <>
       <Header />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Projects />
         <About />
@@ -24,6 +25,7 @@ export default function App() {
         <Interests />
         <Contact />
       </main>
+      <Footer />
     </>
   );
 }

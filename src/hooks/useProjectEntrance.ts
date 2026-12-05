@@ -5,90 +5,74 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function useProjectEntrance(root: RefObject<HTMLElement | null>) {
+/**
+ * Each project preview lifts off the map: it starts lying back on the ground plane (CSS 3D),
+ * then rises upright as it scrolls in. Only the visual frame moves; titles, copy and actions
+ * stay still. Keyboard focus or a direct #projects jump flattens the frames immediately.
+ */
+export function useProjectEntrance(section: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    const syncAnchor = () =>
-      element.classList.toggle('projects-arrival--direct', location.hash === '#projects');
-    syncAnchor();
-    const initialJump =
-      location.hash === '#projects'
-        ? requestAnimationFrame(() =>
-            element.scrollIntoView({ block: 'start', behavior: 'instant' }),
-          )
-        : undefined;
-    window.addEventListener('hashchange', syncAnchor);
+    const root = section.current;
+    if (!root) return;
     const media = gsap.matchMedia();
-    media.add(
-      {
-        desktop: '(min-width: 901px)',
-        small: '(max-width: 900px)',
-        motion: '(prefers-reduced-motion: no-preference)',
-      },
-      (context) => {
-        if (!context.conditions?.motion) return;
-        const small = context.conditions.small;
-        element.querySelectorAll<HTMLElement>('.project-case').forEach((article, index) => {
-          const figure = article.querySelector('.project-case-preview');
-          const preview = article.querySelector('.project-preview-depth');
-          if (!figure || !preview) return;
-          const sequence = gsap.timeline({
-            scrollTrigger: {
-              trigger: figure,
-              start: 'top bottom+=40',
-              end: () => `top ${small ? '25%' : '38%'}`,
-              scrub: 0.65,
-              invalidateOnRefresh: true,
-            },
-          });
-          // Each real application arrives from a different side of the same vanishing space.
-          // Browser links flatten on keyboard focus; titles, descriptions and actions never move.
-          sequence
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const context = gsap.context(() => {
+        gsap.utils.toArray<HTMLElement>('.project').forEach((project, index) => {
+          const frame = project.querySelector<HTMLElement>('.project-frame');
+          const plate = project.querySelector<HTMLElement>('.project-plate');
+          if (!frame || !plate) return;
+          const side = index % 2 === 0 ? -1 : 1;
+          const scrollTrigger = {
+            trigger: project,
+            start: 'top 92%',
+            end: 'top 30%',
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          };
+          gsap
+            .timeline({ scrollTrigger, defaults: { ease: 'none' } })
             .fromTo(
-              preview,
-              {
-                y: small ? 26 : 115,
-                z: small ? -55 : -320,
-                rotationX: small ? 6 : 15,
-                rotationY: (index ? 1 : -1) * (small ? 5 : 22),
-                rotationZ: (index ? 1 : -1) * (small ? 1 : 4),
-                scale: small ? 0.95 : 0.9,
-                transformOrigin: '50% 20%',
-              },
-              {
-                y: 0,
-                z: 0,
-                rotationX: 0,
-                rotationY: 0,
-                rotationZ: 0,
-                scale: 1,
-                duration: 1,
-                ease: 'sine.inOut',
-              },
+              frame,
+              { rotateX: 64, rotateZ: side * 7, yPercent: 18, z: -140, scale: 0.9 },
+              { rotateX: 0, rotateZ: 0, yPercent: 0, z: 0, scale: 1, ease: 'power2.out' },
               0,
             )
             .fromTo(
-              article,
-              { '--project-progress': 0 },
-              { '--project-progress': 1, duration: 1, ease: 'none' },
-              0,
-            );
-          if (index === 0)
-            sequence.fromTo(
-              element,
-              { '--project-arrival': 0 },
-              { '--project-arrival': 1, duration: 1, ease: 'none' },
+              plate,
+              { rotateX: 64, rotateZ: side * 7, yPercent: 22, z: -220, opacity: 0.35 },
+              {
+                rotateX: 0,
+                rotateZ: side * -2.2,
+                yPercent: 0,
+                z: -60,
+                opacity: 1,
+                ease: 'power2.out',
+              },
               0,
             );
         });
-      },
-    );
+      }, root);
+      return () => context.revert();
+    });
+
+    // Focus or direct navigation should never wait for an animation.
+    const settle = () => root.classList.add('projects--settled');
+    const onHash = () => {
+      if (window.location.hash === '#projects') settle();
+    };
+    const onScroll = () => {
+      if (root.getBoundingClientRect().top > window.innerHeight)
+        root.classList.remove('projects--settled');
+    };
+    onHash();
+    root.addEventListener('focusin', settle);
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       media.revert();
-      window.removeEventListener('hashchange', syncAnchor);
-      if (initialJump !== undefined) cancelAnimationFrame(initialJump);
-      element.classList.remove('projects-arrival--direct');
+      root.removeEventListener('focusin', settle);
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('scroll', onScroll);
     };
-  }, [root]);
+  }, [section]);
 }

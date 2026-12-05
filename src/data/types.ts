@@ -27,13 +27,18 @@ export interface TimelineEntry {
   current?: boolean;
   expectedEnd?: boolean;
   employmentType?: string;
+  /** Department or team within the organization. */
+  team?: string;
   location?: string;
-  description: string;
+  /** Optional one-line summary; omit rather than restating the title. */
+  description?: string;
   responsibilities: string[];
   accomplishments?: string[];
   technologies?: string[];
   coursework?: string[];
   logo?: { src: string; alt: string };
+  /** Earlier titles held within the same organization, newest first. */
+  previousRoles?: { title: string; startDate: string; endDate?: string }[];
 }
 
 export interface Project {
@@ -48,6 +53,8 @@ export interface Project {
   featured: boolean;
   cover: 'paste' | 'spendime';
   highlights?: string[];
+  /** Honest description of what the screenshot shows. */
+  previewCaption?: string;
 }
 
 export interface SkillCategory {

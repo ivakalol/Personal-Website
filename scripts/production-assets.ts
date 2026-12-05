@@ -3,7 +3,10 @@ import { isAbsolute, relative, resolve } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { resumePublication } from '../src/data/resumePublication';
 
-/** Sources stay in public/ for editing tools; only unnecessary release copies are omitted. */
+/**
+ * Sources stay in public/ for editing tools; only unnecessary release copies are omitted:
+ * original portrait files, retired artwork from the previous gallery design, and a withheld PDF.
+ */
 export function productionAssets(): Plugin {
   let config: ResolvedConfig;
   return {
@@ -22,6 +25,7 @@ export function productionAssets(): Plugin {
         'images/IMG_5930.jpeg',
         'images/Professional_NoBackground.png',
         'images/layers.svg',
+        'images/hero-environment.svg',
         ...(resumePublication.status === 'ready' ? [] : ['resume.pdf']),
       ];
       for (const name of omitted) {
