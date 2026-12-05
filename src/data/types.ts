@@ -47,7 +47,7 @@ export interface Project {
   category: string;
   description: string;
   stack: string[];
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string; width: number; height: number };
   github?: string;
   live?: string;
   featured: boolean;

@@ -17,7 +17,7 @@ const required = [
   'images/portrait-960.webp',
   'images/portrait-1280.webp',
   'images/instant-paste-preview.webp',
-  'images/spendime-preview.webp',
+  'images/spendime-landing.webp',
 ];
 for (const name of required) await access(resolve(output, name));
 // Prerendered content and structured data must be in the static HTML for search engines.

@@ -17,7 +17,7 @@ All editable content lives in `src/data/` with interfaces in `types.ts`. Never i
 - Datamax AD: Junior Developer, Data Warehouse department, October 2026 – present (confirmed by Ivaylo in Dec 2026). Responsibilities, employment type and tools are not confirmed; keep the pending note until they are.
 - The Hub AUBG: Head of Design since June 2026 (confirmed by Ivaylo); previously Design & Development from October 2024. The end month of the earlier title is assumed to match the promotion.
 - Cerillion, Ilan, AUBG, SoftUni, skills and achievements: see CONTENT_TO_FILL.md for sources and unresolved conflicts. Never silently merge conflicting dates or proficiency levels. Do not interpret the CV's “View” as Vue. Do not publish a CEFR level for English.
-- Projects: https://paste.ivaylo.tech (repo https://github.com/ivakalol/instant-paste) and https://spendime.ivaylo.tech. No Spendime stack or repository is confirmed. Its screenshot is the public sign-in page and must be labelled as such.
+- Projects: https://paste.ivaylo.tech (repo https://github.com/ivakalol/instant-paste) and https://spendime.ivaylo.tech. No Spendime stack or repository is confirmed. Its screenshot shows the public landing page and dashboard with sample data.
 
 ## Résumé and PDF
 

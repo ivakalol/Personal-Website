@@ -13,6 +13,8 @@ export const projects: Project[] = [
     image: {
       src: '/images/instant-paste-preview.webp',
       alt: 'Instant Paste public landing page with Create a Room and Join controls.',
+      width: 1200,
+      height: 833,
     },
     highlights: ['Real-time synchronization', 'Self-hosted infrastructure'],
     featured: true,
@@ -29,12 +31,13 @@ export const projects: Project[] = [
     stack: [],
     live: 'https://spendime.ivaylo.tech',
     image: {
-      src: '/images/spendime-preview.webp',
-      alt: 'Spendime public sign-in page introducing its accounts, balances, and spending overview.',
+      src: '/images/spendime-landing.webp',
+      alt: 'Spendime homepage with a dashboard showing balances, cash flow, and spending charts using sample data.',
+      width: 1440,
+      height: 861,
     },
     featured: true,
     cover: 'spendime',
-    previewCaption: 'Public sign-in page',
-    // Description/preview: actual public sign-in page, 2026-10-15. Stack and repository still needed.
+    previewCaption: 'Public landing page · dashboard shown with sample data',
   },
 ];

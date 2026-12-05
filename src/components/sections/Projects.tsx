@@ -44,8 +44,8 @@ function ProjectEntry({ project, index }: { project: Project; index: number }) {
               <img
                 src={project.image.src}
                 alt={project.image.alt}
-                width="1200"
-                height="833"
+                width={project.image.width}
+                height={project.image.height}
                 loading="lazy"
                 decoding="async"
               />
@@ -57,7 +57,12 @@ function ProjectEntry({ project, index }: { project: Project; index: number }) {
             </a>
           ) : (
             project.image && (
-              <img src={project.image.src} alt={project.image.alt} width="1200" height="833" />
+              <img
+                src={project.image.src}
+                alt={project.image.alt}
+                width={project.image.width}
+                height={project.image.height}
+              />
             )
           )}
         </div>

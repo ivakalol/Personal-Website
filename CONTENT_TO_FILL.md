@@ -28,7 +28,7 @@ The 2026 CV already describes the build (React/TypeScript + Node.js/Socket.IO se
 2. **Tech stack**: frameworks, database, hosting (nothing is listed until you confirm).
 3. **Repository URL**, if it is public.
 4. **One technical decision** and **one challenge you solved**.
-5. **A real in-app screenshot** at about 1200×833 (or any 3:2-ish desktop size), using demo or blurred data, with no real balances or account details. The site currently shows the public sign-in page and labels it as such.
+5. **Optional:** a separate in-app screenshot using demo or blurred data, with no personal balances or account details. The current preview shows the public landing page with a sample-data dashboard.
 
 ### Datamax AD (role details)
 
@@ -78,12 +78,12 @@ The site's PDF stays hidden until you approve one. Either supply a corrected PDF
 - Six technical skill categories, retaining basics/coursework qualifiers. No inferred database engine or percentage scores.
 - Achievements from the 2025 CV: national first place/international finalist in the 2024 European Statistics Competition; first place in the November 2023 national translation contest.
 - Instant Paste: live URL, repository from the CV, React/TypeScript/Node.js/Socket.IO/Linux stack, and a real public landing-page screenshot.
-- Spendime: supplied live URL and a real public sign-in-page screenshot. Description is limited to its public accounts/balances/spending copy.
+- Spendime: supplied live URL and a real public landing-page screenshot featuring the dashboard with sample data.
 
 ## Still needed
 
 - **Datamax AD:** employment type, exact start date, responsibilities, technologies and location (role and department are now confirmed; see above).
-- **Spendime:** actual stack, repository URL, your role, and any verified project outcomes. An authenticated product screenshot is optional; the current preview honestly shows the public sign-in page.
+- **Spendime:** actual stack, repository URL, your role, and any verified project outcomes. A separate in-app screenshot remains optional.
 - Optional organization logos and employment-specific locations. A general Sofia address does not establish every role's work location.
 - Exact academic degree credential if it should say BA/BS; the site currently uses only the confirmed double-major subjects.
 - Optional further project stories, real personal-interest imagery, and substantiated outcomes.

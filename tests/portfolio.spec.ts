@@ -39,7 +39,11 @@ test('all content, anchors, and supplied contact links are available', async ({ 
     page.getByRole('article', { name: 'Spendime' }).getByRole('link', { name: /GitHub/ }),
   ).toHaveCount(0);
   await expect(page.getByRole('article', { name: 'Spendime' }).locator('.tags')).toHaveCount(0);
-  await expect(page.locator('.project--spendime .project-caption')).toContainText('sign-in page');
+  const spendime = page.getByRole('article', { name: 'Spendime' });
+  await expect(spendime.locator('figcaption')).toContainText('dashboard shown with sample data');
+  const spendimePreview = spendime.getByRole('img', { name: /Spendime homepage/ });
+  await spendimePreview.scrollIntoViewIfNeeded();
+  await expect(spendimePreview).toHaveJSProperty('naturalWidth', 1440);
   await expect(
     page.locator('#contact').getByRole('link', { name: 'ivaylo.s.chernev@gmail.com' }),
   ).toHaveAttribute('href', 'mailto:ivaylo.s.chernev@gmail.com');
