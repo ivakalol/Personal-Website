@@ -21,11 +21,11 @@ await build({
 
 try {
   const server = await import(pathToFileURL(resolve(temp, 'entry-server.js')).href);
-  const today = new Date().toISOString().slice(0, 10);
+  const lastModifiedDate = server.profileUpdatedAt.slice(0, 10);
   const htmlPath = resolve(root, 'dist/index.html');
   let html = await readFile(htmlPath, 'utf8');
   const app = server.render();
-  const json = JSON.stringify(server.structuredData(today)).replace(/</g, '\\u003c');
+  const json = JSON.stringify(server.structuredData()).replace(/</g, '\\u003c');
   if (!html.includes('<!--app-html-->') || !html.includes('<!--structured-data-->'))
     throw new Error('index.html is missing prerender placeholders');
   html = html
@@ -34,7 +34,7 @@ try {
   await writeFile(htmlPath, html);
   await writeFile(
     resolve(root, 'dist/sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://ivaylo.tech/</loc><lastmod>${today}</lastmod></url></urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://ivaylo.tech/</loc><lastmod>${lastModifiedDate}</lastmod></url></urlset>\n`,
   );
   console.log(`Prerendered ${(app.length / 1024).toFixed(0)} kB of HTML with structured data.`);
 } finally {

@@ -1,4 +1,4 @@
-import { profile } from '../data/profile';
+import { profile, profileUpdatedAt } from '../data/profile';
 import { projects } from '../data/projects';
 import { currentRole, currentLeadership } from '../data/experience';
 import { skills } from '../data/skills';
@@ -10,7 +10,7 @@ const SITE = 'https://ivaylo.tech/';
  * Tells crawlers who the site is about, which profiles are the same person (sameAs), and that
  * Instant Paste and Spendime are his applications. Injected into <head> at build time.
  */
-export function structuredData(dateModified: string) {
+export function structuredData() {
   const person = `${SITE}#person`;
   return {
     '@context': 'https://schema.org',
@@ -31,7 +31,7 @@ export function structuredData(dateModified: string) {
         name: `${profile.name} — Software Developer`,
         isPartOf: { '@id': `${SITE}#website` },
         mainEntity: { '@id': person },
-        dateModified,
+        dateModified: profileUpdatedAt,
       },
       {
         '@type': 'Person',

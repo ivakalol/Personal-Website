@@ -1,6 +1,9 @@
 import type { Profile } from './types';
 import { resumeDocument } from './resume';
 
+// Update when profile or portfolio content changes. Rebuilding alone does not change this date.
+export const profileUpdatedAt = '2026-12-05T15:18:48+02:00';
+
 export const profile: Profile = {
   name: 'Ivaylo Chernev',
   email: 'ivaylo.s.chernev@gmail.com',

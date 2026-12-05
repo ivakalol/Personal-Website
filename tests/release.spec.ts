@@ -95,6 +95,7 @@ test('search engines receive prerendered content and structured data', async ({
     '@type': string;
     name?: string;
     sameAs?: string[];
+    dateModified?: string;
   }[];
   const person = graph.find((node) => node['@type'] === 'Person')!;
   expect(person.name).toBe('Ivaylo Chernev');
@@ -102,7 +103,12 @@ test('search engines receive prerendered content and structured data', async ({
   expect(
     graph.filter((node) => node['@type'] === 'SoftwareApplication').map((node) => node.name),
   ).toEqual(['Instant Paste', 'Spendime']);
-  await expect(page.request.get('/sitemap.xml')).resolves.toBeTruthy();
+  const dateModified = graph.find((node) => node['@type'] === 'ProfilePage')?.dateModified ?? '';
+  expect(dateModified).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/);
+  expect(Number.isFinite(Date.parse(dateModified))).toBe(true);
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).toContain(`<lastmod>${dateModified.slice(0, 10)}</lastmod>`);
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
